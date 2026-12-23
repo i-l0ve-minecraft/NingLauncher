@@ -352,8 +352,16 @@ public partial class HomeView : UserControl
             Log.Info($"[Home] Не удалось загрузить арт темы {theme.Id}: {ex.Message}");
         }
 
-        HeroParticles.Mode = theme.Ambient;
+        ConfigureAmbient(theme);
         UpdateHero();
+    }
+
+    public void ConfigureAmbient(ThemeInfo theme)
+    {
+        var seasonOverride = Environment.GetEnvironmentVariable("NINGLAUNCHER_SEASON");
+        var season = string.IsNullOrWhiteSpace(seasonOverride) ? _cfg.SeasonalTheme : seasonOverride;
+        HeroImage.ParticleMode = Helpers.AmbientPolicy.Resolve(theme.Ambient, _cfg.ThemeParticles, season, DateTime.Now).Particles;
+        HeroImage.Animate = _cfg.AnimateWallpaper && theme.Id != "Terminal";
     }
 
     /// <summary>Подписи на картинке и текст большой кнопки зависят от выбранного инстанса.</summary>

@@ -44,7 +44,8 @@ print('PASS keyboard-operable instance cards and template contracts')
 particles = (root / 'Views/HeroParticles.xaml.cs').read_text()
 assert 'Canvas.SetLeft' not in particles and 'Canvas.SetTop' not in particles
 assert 'Visibility = Visibility.Collapsed' not in particles
-assert 'IsVisibleChanged +=' in particles
+assert 'IsVisibleChanged +=' in (root / 'Helpers/AmbientClock.cs').read_text()
+assert 'new AmbientClock(this' in particles
 home = (root / 'Views/HomeView.xaml.cs').read_text()
 assert 'UpdateHero();' in home.split('private void InstanceBox_Changed', 1)[1].split('private void Home_SizeChanged', 1)[0]
 icons = ET.parse(root / 'Themes/Icons.xaml')

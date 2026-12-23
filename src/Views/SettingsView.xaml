@@ -114,17 +114,24 @@
                                 Margin="16,0" VerticalAlignment="Center" ValueChanged="BackdropDim_Changed"/>
                     </DockPanel>
 
+                    <CheckBox x:Name="ToggleWallpaperMotion" Content="Анимированные обои — медленное движение пейзажа"
+                              Foreground="{DynamicResource Text}" Margin="0,8,0,8" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
+                    <CheckBox x:Name="ToggleThemeParticles" Content="Частицы темы — лепестки, листья, светлячки и другие"
+                              Foreground="{DynamicResource Text}" Margin="0,0,0,8" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
+                    <TextBlock Text="Действуют на фон окна и баннер главной. Движение приостанавливается в неактивном окне и отключается вместе с анимациями Windows."
+                               Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"/>
+
                     <CheckBox x:Name="Toggle3D" Content="Включить 3D-эффекты карточек" Foreground="{DynamicResource Text}" Margin="0,0,0,8" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
                     <CheckBox x:Name="ToggleGlow" Content="Включить свечение (Glow)" Foreground="{DynamicResource Text}" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
 
                     <TextBlock Text="Зимнее оформление" Foreground="{DynamicResource Muted}" Margin="0,14,0,6"/>
                     <ComboBox x:Name="SeasonBox" Style="{DynamicResource NingCombo}" Height="40" SelectionChanged="Season_Changed">
-                        <ComboBoxItem Content="Авто: снег зимой, гирлянды в новогоднюю неделю" Tag="auto"/>
+                        <ComboBoxItem Content="Авто: частицы темы, иначе зимнее оформление" Tag="auto"/>
                         <ComboBoxItem Content="Только снег" Tag="snow"/>
                         <ComboBoxItem Content="Снег и гирлянды" Tag="newyear"/>
                         <ComboBoxItem Content="Выключено" Tag="off"/>
                     </ComboBox>
-                    <TextBlock x:Name="SeasonHint" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="SeasonHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>
 

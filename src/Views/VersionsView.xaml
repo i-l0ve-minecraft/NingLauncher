@@ -1,6 +1,7 @@
 <UserControl x:Class="NingLauncher.Views.VersionsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:NingLauncher.Helpers">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="InstanceTile" TargetType="Border">
@@ -66,7 +67,7 @@
             </StackPanel>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl x:Name="InstanceList">
+                <ItemsControl x:Name="InstanceList" AlternationCount="2147483647">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel/>
@@ -74,7 +75,8 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource InstanceTile}">
+                            <Border Style="{StaticResource InstanceTile}" helpers:Motion.Entrance="Card"
+                                    helpers:Motion.StaggerIndex="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="44"/></Grid.RowDefinitions>
                                     <Button Style="{DynamicResource GhostButton}" BorderThickness="0" Height="Auto" Padding="16,12"

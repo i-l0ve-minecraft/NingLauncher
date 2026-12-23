@@ -65,6 +65,15 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            SystemParameters.StaticPropertyChanged += AmbientSystemChanged;
+            ApplySeasonalTheme();
+        };
+        Closed += (_, _) => SystemParameters.StaticPropertyChanged -= AmbientSystemChanged;
+        Activated += (_, _) => ApplySeasonalTheme();
+        Deactivated += (_, _) => ApplySeasonalTheme();
+        StateChanged += (_, _) => ApplySeasonalTheme();
 
         // Переход со схемы «профили + общий .minecraft» на инстансы versions\<id>.
         // Идемпотентно: на свежей установке просто создаёт папки.
@@ -338,6 +347,12 @@ public partial class MainWindow : Window
         _ = _homeView.RefreshSkinAsync();
     }
 
+    private void AmbientSystemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(SystemParameters.ClientAreaAnimation) or nameof(SystemParameters.HighContrast))
+            Dispatcher.InvokeAsync(ApplySeasonalTheme);
+    }
+
     /// <summary>
     /// Снег и гирлянды: режим берём из настроек, а NINGLAUNCHER_SEASON=off|snow|newyear
     /// позволяет посмотреть оформление вне сезона (скриншоты, проверки).
@@ -346,7 +361,15 @@ public partial class MainWindow : Window
     {
         var custom = Environment.GetEnvironmentVariable("NINGLAUNCHER_SEASON");
         var setting = string.IsNullOrWhiteSpace(custom) ? _cfg.SeasonalTheme : custom;
-        var mode = SeasonalTheme.Resolve(setting, DateTime.Now);
+        var theme = ThemeCatalog.Get(_cfg.Theme);
+        var ambient = AmbientPolicy.Resolve(theme.Ambient, _cfg.ThemeParticles, setting, DateTime.Now);
+        var mode = ambient.Season;
+        BackdropImage.ParticleMode = ambient.Particles;
+        BackdropImage.Animate = _cfg.AnimateWallpaper && theme.Id != "Terminal";
+        _homeView?.ConfigureAmbient(theme);
+        // Hide winter decoration while inactive; SnowOverlay stops its clock when hidden.
+        if (!AmbientClock.MotionAllowed || !IsActive || WindowState == WindowState.Minimized)
+            mode = SeasonMode.Off;
 
         Snow.Visibility = mode == SeasonMode.Off ? Visibility.Collapsed : Visibility.Visible;
         Snowbanks.Visibility = Snow.Visibility;
@@ -453,8 +476,36 @@ public partial class MainWindow : Window
         ShowNotification("Не удалось обновить лаунчер", true, result.Error);
     }
 
-    public void ShowModal(UserControl content) { ModalContent.Content = content; ModalOverlay.Visibility = Visibility.Visible; }
-    public void CloseModal() { ModalContent.Content = null; ModalOverlay.Visibility = Visibility.Collapsed; }
+    private IInputElement? _modalReturnFocus;
+    private DispatcherOperation? _modalFocusOperation;
+
+    public void ShowModal(UserControl content)
+    {
+        if (ModalOverlay.Visibility != Visibility.Visible) _modalReturnFocus = Keyboard.FocusedElement;
+        _modalFocusOperation?.Abort();
+        ModalContent.Content = content;
+        ModalOverlay.Visibility = Visibility.Visible;
+        ShellLayer.IsEnabled = false;
+        Motion.SetModalBackdrop(ShellLayer, true);
+        _modalFocusOperation = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            if (ReferenceEquals(ModalContent.Content, content) && ModalOverlay.IsVisible)
+                content.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        }));
+    }
+
+    public void CloseModal()
+    {
+        _modalFocusOperation?.Abort();
+        _modalFocusOperation = null;
+        // Close synchronously: confirmation callbacks and the next dialog must not race a fade-out.
+        ModalOverlay.Visibility = Visibility.Collapsed;
+        ModalContent.Content = null;
+        Motion.SetModalBackdrop(ShellLayer, false);
+        ShellLayer.IsEnabled = true;
+        if (_modalReturnFocus is UIElement { IsVisible: true, IsEnabled: true } target) target.Focus();
+        _modalReturnFocus = null;
+    }
 
     private void ModalOverlay_MouseDown(object sender, MouseButtonEventArgs e)
     {
@@ -1266,6 +1317,7 @@ public partial class MainWindow : Window
 
         ApplyBackdrop();
         _homeView?.ApplyTheme(theme);
+        ApplySeasonalTheme();
     }
 
     /// <summary>Масштаб и плотность интерфейса: значения хранятся в конфиге.</summary>

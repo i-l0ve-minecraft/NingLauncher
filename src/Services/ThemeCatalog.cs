@@ -38,7 +38,7 @@ public sealed class ThemeInfo
     /// <summary>Тип сцены арта (forest, hills, night, ...) — для будущих вариантов.</summary>
     public string Scene { get; }
 
-    /// <summary>Частицы на Главной: petals | embers | bubbles | sparkles | snow | none.</summary>
+    /// <summary>Частицы обоев и Главной: petals | leaves | fireflies | embers | bubbles | sparkles | snow | none.</summary>
     public string Ambient { get; }
 
     public string HeroPath => $"/Assets/Backdrops/{Id.ToLowerInvariant()}.jpg";
@@ -64,9 +64,9 @@ public static class ThemeCatalog
     public static IReadOnlyList<ThemeInfo> All { get; } = new List<ThemeInfo>
     {
         new("Dark", "Ning Dark", "Базовая тёмная", true,
-            "#1BD96A", "#171A20", "#0E1014", "forest", "none"),
+            "#1BD96A", "#171A20", "#0E1014", "forest", "fireflies"),
         new("Light", "Ning Light", "Базовая светлая", false,
-            "#12A854", "#FFFFFF", "#F4F6F9", "hills", "none"),
+            "#12A854", "#FFFFFF", "#F4F6F9", "hills", "leaves"),
         new("MidnightBlue", "Midnight Blue", "Ночной синий", true,
             "#5C9CFF", "#141B2E", "#0B1020", "night", "sparkles"),
         new("Amethyst", "Amethyst", "Энд / аметист", true,

@@ -56,6 +56,8 @@ public partial class SettingsView : UserControl
         BackdropDimSlider.Value = Math.Clamp(_cfg.BackgroundDim, 0, 90);
         BackdropDimText.Text = $"{_cfg.BackgroundDim}%";
 
+        ToggleWallpaperMotion.IsChecked = _cfg.AnimateWallpaper;
+        ToggleThemeParticles.IsChecked = _cfg.ThemeParticles;
         Toggle3D.IsChecked = _cfg.Enable3D;
         ToggleGlow.IsChecked = _cfg.EnableGlow;
 
@@ -74,9 +76,7 @@ public partial class SettingsView : UserControl
             _ => 0,
         };
 
-        var mode = SeasonalTheme.Resolve(_cfg.SeasonalTheme, DateTime.Now);
-        SeasonHint.Text = $"Сейчас: {SeasonalTheme.Describe(mode)}. " +
-                          "Снег — с 15 ноября по февраль, гирлянды — с 26 декабря по 7 января.";
+        UpdateSeasonHint();
         ToggleSkinWalk.IsChecked = _cfg.SkinAnimation;
         ToggleSkinRotate.IsChecked = _cfg.SkinRotation;
         WalkSpeedSlider.Value = Math.Clamp(_cfg.SkinWalkSpeed, 0.2, 3);
@@ -109,6 +109,7 @@ public partial class SettingsView : UserControl
         if (ThemeList.SelectedItem is not ThemeInfo theme) return;
 
         _cfg.Theme = theme.Id;
+        UpdateSeasonHint();
         ThemeChanged?.Invoke();
         _cfg.Save(); // тема должна переживать перезапуск, как и остальные настройки
     }
@@ -192,6 +193,9 @@ public partial class SettingsView : UserControl
     private void Settings_Changed(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
+        _cfg.AnimateWallpaper = ToggleWallpaperMotion.IsChecked == true;
+        _cfg.ThemeParticles = ToggleThemeParticles.IsChecked == true;
+        UpdateSeasonHint();
         _cfg.Enable3D = Toggle3D.IsChecked == true;
         _cfg.EnableGlow = ToggleGlow.IsChecked == true;
         _cfg.SkinAnimation = ToggleSkinWalk.IsChecked == true;
@@ -215,15 +219,21 @@ public partial class SettingsView : UserControl
         SettingsChanged?.Invoke();
     }
 
+    private void UpdateSeasonHint()
+    {
+        var theme = ThemeCatalog.Get(_cfg.Theme);
+        var result = AmbientPolicy.Resolve(theme.Ambient, _cfg.ThemeParticles, _cfg.SeasonalTheme, DateTime.Now);
+        string current = result.Particles != "none" ? "частицы темы «" + theme.Name + "»" : SeasonalTheme.Describe(result.Season);
+        SeasonHint.Text = $"Сейчас: {current}. Принудительный снег заменяет частицы темы. «Выключено» отключает только зимний декор; частицы — переключателем выше.";
+    }
+
     private void Season_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;
 
         _cfg.SeasonalTheme = (SeasonBox.SelectedItem as ComboBoxItem)?.Tag as string ?? SeasonalTheme.Auto;
 
-        var mode = SeasonalTheme.Resolve(_cfg.SeasonalTheme, DateTime.Now);
-        SeasonHint.Text = $"Сейчас: {SeasonalTheme.Describe(mode)}. " +
-                          "Снег — с 15 ноября по февраль, гирлянды — с 26 декабря по 7 января.";
+        UpdateSeasonHint();
 
         SettingsChanged?.Invoke();
     }

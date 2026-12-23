@@ -387,6 +387,10 @@ public sealed class Config
     /// <summary>Затемнение фона, 0–100.</summary>
     public int BackgroundDim { get; set; } = 55;
 
+    /// <summary>Медленное движение обоев; частицы настраиваются отдельно.</summary>
+    public bool AnimateWallpaper { get; set; } = true;
+    public bool ThemeParticles { get; set; } = true;
+
     /// <summary>Анимация ходьбы на главной.</summary>
     public bool SkinAnimation { get; set; } = true;
 

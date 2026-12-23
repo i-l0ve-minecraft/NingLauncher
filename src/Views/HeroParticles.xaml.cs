@@ -1,232 +1,111 @@
-using System;
-using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using System.Windows.Threading;
-
-// В проекте есть глобальный using System.IO, поэтому Path (фигура) нужно назвать явно.
-using Path = System.Windows.Shapes.Path;
+using NingLauncher.Helpers;
+using ShapePath = System.Windows.Shapes.Path;
 
 namespace NingLauncher.Views;
 
-/// <summary>
-/// Частицы поверх большой картинки на Главной. Вид зависит от темы:
-/// petals (сакура), embers (нижний мир), bubbles (океан), sparkles (ночь), snow (зима).
-/// </summary>
+/// <summary>Theme-specific silhouettes, drift, tumbling and depth; no blur per particle.</summary>
 public partial class HeroParticles : UserControl
 {
     private sealed class Particle
     {
-        public required Shape Shape { get; init; }
-        public required TranslateTransform Position { get; init; }
-        public RotateTransform? Rotation { get; init; }
-        public double X;
-        public double Y;
-        public double Speed;
-        public double Drift;
-        public double Phase;
-        public double Size;
-        public bool Rising;
+        public required Shape Shape;
+        public required TranslateTransform Position;
+        public required RotateTransform Rotation;
+        public required ScaleTransform Scale;
+        public double X, Y, Speed, Drift, Phase, Spin, Alpha;
     }
-
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly List<Particle> _particles = new();
-    private readonly Random _random = new();
+    private readonly Random _random = new(7141);
+    private readonly AmbientClock _clock;
     private string _mode = "none";
     private int _budget = 36;
+    private static readonly Geometry Petal = FrozenGeometry("M0,1 C-5,-3 -5,-8 0,-10 C1,-8 2,-8 3,-10 C9,-4 6,1 0,7 Z");
+    private static readonly Geometry Leaf = FrozenGeometry("M-7,6 Q-9,-6 7,-8 Q10,4 -7,6 Z");
+    private static readonly Geometry Star = FrozenGeometry("M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2 Z");
 
-    public static readonly DependencyProperty ModeProperty = DependencyProperty.Register(
-        nameof(Mode), typeof(string), typeof(HeroParticles),
-        new PropertyMetadata("none", (d, e) => ((HeroParticles)d).Rebuild()));
-
-    public string Mode
-    {
-        get => (string)GetValue(ModeProperty);
-        set => SetValue(ModeProperty, value);
-    }
-
-    /// <summary>Сколько частиц рисовать (на маленькой картинке меньше).</summary>
-    public int Budget
-    {
-        get => _budget;
-        set { _budget = Math.Clamp(value, 0, 120); Rebuild(); }
-    }
+    public static readonly DependencyProperty ModeProperty = DependencyProperty.Register(nameof(Mode), typeof(string),
+        typeof(HeroParticles), new PropertyMetadata("none", (d, e) => ((HeroParticles)d).Rebuild()));
+    public string Mode { get => (string)GetValue(ModeProperty); set => SetValue(ModeProperty, value); }
+    public int Budget { get => _budget; set { _budget = Math.Clamp(value, 0, 60); Rebuild(); } }
+    internal bool IsRunning => _clock.IsRunning;
+    internal int ParticleCount => _particles.Count;
 
     public HeroParticles()
     {
         InitializeComponent();
-        _timer.Tick += (_, _) => Step();
+        _clock = new AmbientClock(this, Step, () => Stage.Opacity = AmbientClock.MotionAllowed ? 1 : 0);
         Loaded += (_, _) => Rebuild();
-        Unloaded += (_, _) => _timer.Stop();
         SizeChanged += (_, _) => Rebuild();
-        IsVisibleChanged += (_, _) => UpdateTimer();
+        // AmbientClock owns visibility, window and system subscriptions.
     }
+    private static Geometry FrozenGeometry(string data) { var g = Geometry.Parse(data); g.Freeze(); return g; }
+    private static SolidColorBrush Brush(string color) { var b = (SolidColorBrush)new BrushConverter().ConvertFromString(color)!; b.Freeze(); return b; }
+    private static readonly Brush Pink = Brush("#F4A1BE"), PinkLight = Brush("#FFD4E4"), PinkDeep = Brush("#DE6D9A"),
+        Gold = Brush("#DAB671"), Green = Brush("#90C5A1"), Ember = Brush("#FFAF64"), Bubble = Brush("#9EE6ED"),
+        Moon = Brush("#D9E5FF"), Snow = Brush("#DCECF8"), Firefly = Brush("#E3F7A3");
 
     private void Rebuild()
     {
-        _timer.Stop();
-        _particles.Clear();
         if (Stage == null) return;
-        Stage.Children.Clear();
-
-        _mode = (Mode ?? "none").Trim().ToLowerInvariant();
-        if (_mode == "none" || ActualWidth < 40 || ActualHeight < 40)
-        {
-            return;
-        }
-
-        int count = _mode switch
-        {
-            "petals" => Math.Min(Budget, 34),
-            "snow" => Math.Min(Budget, 40),
-            "bubbles" => Math.Min(Budget, 26),
-            "sparkles" => Math.Min(Budget, 24),
-            "embers" => Math.Min(Budget, 30),
-            _ => 0,
-        };
-
-        for (int i = 0; i < count; i++) Spawn(initial: true);
-
-        UpdateTimer();
+        _particles.Clear(); Stage.Children.Clear();
+        _mode = AmbientPolicy.Normalize(Mode);
+        int areaBudget = (int)Math.Clamp(ActualWidth * ActualHeight / 9500, 0, Budget);
+        int count = ActualWidth >= 40 && ActualHeight >= 40 ? AmbientPolicy.Count(_mode, areaBudget) : 0;
+        for (int i = 0; i < count; i++) Spawn();
+        if (_clock != null) _clock.Enabled = count > 0;
     }
-
-    private void UpdateTimer()
+    private void Spawn()
     {
-        if (IsLoaded && IsVisible && _particles.Count > 0) _timer.Start();
-        else _timer.Stop();
-    }
-
-    private void Spawn(bool initial)
-    {
-        double w = Math.Max(1, ActualWidth);
-        double h = Math.Max(1, ActualHeight);
+        double depth = .45 + _random.NextDouble() * .55;
         Shape shape;
-        bool rising = false;
-        double sizeHint = 10;
-
         switch (_mode)
         {
-            case "petals":
-            {
-                double size = _random.Next(6, 12); sizeHint = size;
-                shape = new Path
-                {
-                    Data = Geometry.Parse("M 0,0 C 4,-5 12,-3 12,2 C 12,7 5,9 0,5 Z"),
-                    Fill = new SolidColorBrush(Color.FromArgb(235, 0xFF, 0xBD, 0xD2)),
-                    RenderTransformOrigin = new Point(0.5, 0.5),
-                    RenderTransform = new RotateTransform(_random.Next(0, 360)),
-                };
-                break;
-            }
-            case "embers":
-            {
-                double size = _random.Next(3, 7); sizeHint = size;
-                shape = new Ellipse
-                {
-                    Width = size,
-                    Height = size,
-                    Fill = new SolidColorBrush(Color.FromArgb((byte)_random.Next(130, 230), 0xFF, 0x8A, 0x4A)),
-                };
-                ((Ellipse)shape).Effect = new System.Windows.Media.Effects.DropShadowEffect
-                {
-                    Color = Color.FromRgb(0xFF, 0x6B, 0x4A), BlurRadius = 8, ShadowDepth = 0, Opacity = 0.8,
-                };
-                rising = true;
-                break;
-            }
-            case "bubbles":
-            {
-                double size = _random.Next(6, 18); sizeHint = size;
-                shape = new Ellipse
-                {
-                    Width = size,
-                    Height = size,
-                    Stroke = new SolidColorBrush(Color.FromArgb(120, 0xBE, 0xF3, 0xFF)),
-                    StrokeThickness = 1.5,
-                };
-                rising = true;
-                break;
-            }
-            case "sparkles":
-            {
-                double size = _random.Next(5, 10); sizeHint = size;
-                shape = new Path
-                {
-                    Data = Geometry.Parse("M 5,0 L 6.4,3.6 L 10,5 L 6.4,6.4 L 5,10 L 3.6,6.4 L 0,5 L 3.6,3.6 Z"),
-                    Fill = new SolidColorBrush(Color.FromArgb(210, 0xE7, 0xEC, 0xFF)),
-                    Opacity = _random.NextDouble() * 0.7 + 0.3,
-                };
-                break;
-            }
-            default: // snow
-            {
-                double size = _random.Next(3, 8); sizeHint = size;
-                shape = new Ellipse
-                {
-                    Width = size,
-                    Height = size,
-                    Fill = new SolidColorBrush(Color.FromArgb((byte)_random.Next(140, 230), 0xFF, 0xFF, 0xFF)),
-                };
-                break;
-            }
+            case "petals": shape = new ShapePath { Data = Petal, Fill = _random.Next(3) switch { 0 => Pink, 1 => PinkLight, _ => PinkDeep } }; break;
+            case "leaves": shape = new ShapePath { Data = Leaf, Fill = _random.Next(2) == 0 ? Gold : Green }; break;
+            case "sparkles": shape = new ShapePath { Data = Star, Fill = Moon }; break;
+            case "bubbles": shape = new Ellipse { Width = 12 * depth, Height = 12 * depth, Stroke = Bubble, StrokeThickness = 1 }; break;
+            default:
+                double size = (_mode == "snow" ? 5 : 3.5) * depth;
+                shape = new Ellipse { Width = size, Height = size, Fill = _mode switch { "embers" => Ember, "fireflies" => Firefly, _ => Snow } }; break;
         }
-
-        var rotation = shape.RenderTransform as RotateTransform;
+        var scale = new ScaleTransform(depth, depth);
+        var rotate = new RotateTransform(_random.NextDouble() * 360);
         var position = new TranslateTransform();
-        var transforms = new TransformGroup();
-        if (rotation != null) transforms.Children.Add(rotation);
-        transforms.Children.Add(position);
-        shape.RenderTransform = transforms;
-        Stage.Children.Add(shape);
-
-        double y = rising ? (initial ? _random.NextDouble() * h : h + 20)
-                          : (initial ? _random.NextDouble() * h : -20);
-
-        var p = new Particle
-        {
-            Shape = shape,
-            Position = position,
-            Rotation = rotation,
-            X = _random.NextDouble() * w,
-            Y = y,
-            Speed = _random.NextDouble() * 1.4 + 0.5,
-            Drift = _random.NextDouble() * 1.6 - 0.8,
-            Phase = _random.NextDouble() * Math.PI * 2,
-            Size = Math.Max(sizeHint, 6),
-            Rising = rising,
-        };
-
-        _particles.Add(p);
-        position.X = p.X;
-        position.Y = p.Y;
+        var transform = new TransformGroup();
+        transform.Children.Add(scale); transform.Children.Add(rotate); transform.Children.Add(position);
+        shape.RenderTransform = transform;
+        var p = new Particle { Shape = shape, Position = position, Rotation = rotate, Scale = scale,
+            X = _random.NextDouble() * ActualWidth, Y = _random.NextDouble() * ActualHeight,
+            Speed = (10 + 20 * depth), Drift = 3 + _random.NextDouble() * 8,
+            Phase = _random.NextDouble() * Math.PI * 2, Spin = (_random.NextDouble() - .5) * 55, Alpha = .38 + depth * .45 };
+        position.X = p.X; position.Y = p.Y; shape.Opacity = p.Alpha;
+        _particles.Add(p); Stage.Children.Add(shape);
     }
-
-    private void Step()
+    private void Step(double dt)
     {
-        if (_particles.Count == 0) return;
-
-        double w = Math.Max(1, ActualWidth);
-        double h = Math.Max(1, ActualHeight);
-
+        double w = ActualWidth, h = ActualHeight;
         foreach (var p in _particles)
         {
-            p.Phase += 0.045;
-            p.X += p.Drift * 0.9 + Math.Sin(p.Phase) * 0.5;
-            p.Y += p.Rising ? -p.Speed : p.Speed;
-
-            if (p.X < -30) p.X = w + 20;
-            if (p.X > w + 30) p.X = -20;
-
-            if (p.Rising && p.Y < -30) p.Y = h + 20;
-            if (!p.Rising && p.Y > h + 30) p.Y = -20;
-
-            if (p.Rotation is { } rotate)
-                rotate.Angle += p.Size * 0.35;
-
-            p.Position.X = p.X;
-            p.Position.Y = p.Y;
+            p.Phase += dt * .9;
+            bool floating = _mode is "fireflies" or "sparkles";
+            bool rising = _mode is "embers" or "bubbles";
+            p.X += (Math.Sin(p.Phase) * 12 + (floating ? 1 : p.Drift)) * dt;
+            p.Y += (floating ? Math.Cos(p.Phase * .7) * 3 : rising ? -p.Speed : p.Speed * .65) * dt;
+            if (p.X < -24) p.X = w + 23; else if (p.X > w + 24) p.X = -23;
+            if (p.Y < -24) p.Y = h + 23; else if (p.Y > h + 24) p.Y = -23;
+            if (_mode is "petals" or "leaves")
+            {
+                p.Rotation.Angle += p.Spin * dt;
+                p.Scale.ScaleX = p.Scale.ScaleY * (.3 + .7 * Math.Abs(Math.Cos(p.Phase)));
+            }
+            // Fade only at edges, so recycled particles never flash in the picture.
+            double edge = Math.Clamp(Math.Min(Math.Min(p.X, w - p.X), Math.Min(p.Y, h - p.Y)) / 28, 0, 1);
+            p.Shape.Opacity = p.Alpha * edge * (floating || _mode == "embers" ? .65 + .35 * Math.Sin(p.Phase) : 1);
+            p.Position.X = p.X; p.Position.Y = p.Y;
         }
     }
 }
