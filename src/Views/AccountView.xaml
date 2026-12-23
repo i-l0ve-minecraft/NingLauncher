@@ -1,0 +1,131 @@
+<UserControl x:Class="NingLauncher.Views.AccountView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600">
+    <Grid Margin="0,0,10,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ КОЛОНКА: список аккаунтов -->
+        <Border Grid.Column="0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
+                BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,16,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Аккаунты" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Text="Аккаунт NingSite, с которого вы играете"
+                               Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Bottom" Style="{DynamicResource PrimaryButton}" Content="+ Добавить аккаунт"
+                        Height="40" Margin="0,10,0,0" Click="AddAccount_Click"/>
+
+                <ListBox x:Name="AccountsList" SelectionChanged="AccountsList_SelectionChanged"
+                         Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="{DynamicResource Card2}" BorderBrush="Transparent"
+                                                BorderThickness="1" CornerRadius="10" Margin="0,0,0,8" Padding="12,10">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Hover}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentDim}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="28" Height="28"
+                                        Tag="{Binding}" Click="DeleteAccount_Click" ToolTip="Удалить аккаунт">
+                                    <TextBlock Text="×" Foreground="{DynamicResource Danger}" FontSize="16" FontWeight="Bold"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Button>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Text}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <TextBlock Text="{Binding KindLabel}" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                        <TextBlock Text=" · " Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                        <TextBlock Text="{Binding BadgeLabel}" Foreground="{DynamicResource Accent}" FontSize="11"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ПРАВАЯ КОЛОНКА: статус -->
+        <Border Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
+                BorderThickness="1" CornerRadius="14" Padding="24">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel VerticalAlignment="Top" MaxWidth="720" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Width="72" Height="72" CornerRadius="12" Background="{DynamicResource Card2}" Margin="0,0,16,0">
+                            <Image x:Name="AccountAvatar" Stretch="UniformToFill"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusTitle" Text="Аккаунт не выбран" FontSize="20" FontWeight="Bold"/>
+                            <TextBlock x:Name="StatusDesc" Text="Выберите аккаунт слева или добавьте новый."
+                                       Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4,0,0"
+                                       TextWrapping="Wrap" MaxWidth="520"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel x:Name="DetailsPanel" Visibility="Collapsed">
+                        <Border Background="{DynamicResource Card2}" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Ник" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                <TextBlock x:Name="UserNick" FontSize="17" FontWeight="Bold" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource Card2}" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Статус на сайте" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                <TextBlock x:Name="PasswordStatus" FontSize="15" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                                <TextBlock Text="Пароль один для сайта и входа в игру (/l). Сменить можно здесь, без захода на сервер."
+                                           Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,6,0,0"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource Card2}" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Скин" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                <TextBlock Text="Сменить скин можно на вкладке «Скины» — для аккаунта Microsoft."
+                                           Foreground="{DynamicResource Text}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="ChangePasswordBtn" Style="{DynamicResource GhostButton}"
+                                    Content="Сменить пароль" Height="38" Padding="14,0" Margin="0,0,8,0"
+                                    Click="ChangePassword_Click"
+                                    ToolTip="Пароль сайта и игры — без входа на сервер"/>
+                            <Button x:Name="LogoutBtn" Style="{DynamicResource GhostButton}" Content="Выйти из аккаунта"
+                                    Height="38" Padding="14,0" Click="Logout_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

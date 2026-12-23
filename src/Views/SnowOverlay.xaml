@@ -1,0 +1,6 @@
+<UserControl x:Class="NingLauncher.Views.SnowOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False" Focusable="False" ClipToBounds="True">
+    <Canvas x:Name="Field" IsHitTestVisible="False"/>
+</UserControl>

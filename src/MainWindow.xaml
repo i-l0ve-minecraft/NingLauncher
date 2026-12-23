@@ -1,0 +1,191 @@
+<Window x:Class="NingLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:NingLauncher.Views"
+        Title="NingLauncher" Icon="Assets/app.png"
+        Width="1280" Height="780" MinWidth="1000" MinHeight="640"
+        WindowState="Maximized" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg}" FontFamily="Segoe UI" TextElement.Foreground="{DynamicResource Text}"
+        UseLayoutRounding="True" PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseDown="Window_PreviewMouseDown">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="72"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Рейл с иконками -->
+        <Border Grid.Column="0" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="False">
+                <Image x:Name="Logo" DockPanel.Dock="Top" Source="Assets/app.png" Width="38" Height="38" Margin="0,16,0,18"
+                       Cursor="Hand" MouseLeftButtonDown="Logo_Click"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <TextBlock x:Name="VersionLabel" DockPanel.Dock="Bottom" Text="NingLauncher"
+                           Foreground="{DynamicResource Muted}" FontSize="10" HorizontalAlignment="Center"
+                           Margin="0,1,0,12" TextTrimming="CharacterEllipsis"/>
+
+                <RadioButton x:Name="NavSettings" DockPanel.Dock="Bottom" Style="{DynamicResource NavButton}"
+                             GroupName="nav" Tag="{DynamicResource IconSettings}" ToolTip="Настройки" Checked="Nav_Checked"/>
+
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden">
+                    <StackPanel x:Name="NavPanel" Margin="0,2,0,8">
+                        <RadioButton x:Name="NavHome" Style="{DynamicResource NavButton}" GroupName="nav" IsChecked="True"
+                                     Tag="{DynamicResource IconHome}" ToolTip="Главная" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavVersions" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconLayers}" ToolTip="Инстансы" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavServer" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconServer}" ToolTip="О сервере" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavNews" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconNews}" ToolTip="Новости" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavRules" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconRules}" ToolTip="Правила" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavChat" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconChat}" ToolTip="Чат" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavCosmetics" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconCosmetics}" ToolTip="Косметика" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavSkins" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconSkins}" ToolTip="Скины" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavAccount" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Tag="{DynamicResource IconUser}" ToolTip="Аккаунт" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavAdmin" Style="{DynamicResource NavButton}" GroupName="nav"
+                                     Visibility="Collapsed" Tag="{DynamicResource IconAdmin}" ToolTip="Админ-панель" Checked="Nav_Checked"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Фон окна: арт темы или своя картинка под всем содержимым -->
+        <Grid x:Name="BackdropLayer" Grid.ColumnSpan="2" Panel.ZIndex="-1" IsHitTestVisible="False" Visibility="Collapsed">
+            <Image x:Name="BackdropImage" Stretch="UniformToFill"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Rectangle x:Name="BackdropScrim"/>
+            <Rectangle IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0"/>
+                        <GradientStop Color="#33000000" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
+        <!-- Основная часть -->
+        <Grid Grid.Column="1">
+            <!-- Масштаб интерфейса: содержимое живёт в логическом размере viewport/scale
+                 и растягивается LayoutTransform, поэтому ничего не обрезается. -->
+            <ScrollViewer x:Name="UiViewport" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
+                          SizeChanged="UiViewport_SizeChanged" Background="Transparent">
+                <Grid x:Name="UiRoot">
+                    <Grid.LayoutTransform>
+                        <ScaleTransform x:Name="UiZoom" ScaleX="1" ScaleY="1"/>
+                    </Grid.LayoutTransform>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Верхняя панель -->
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="24,0">
+                        <Grid>
+                            <!-- Арт фона виден под шапкой, но текст остаётся читаемым -->
+                            <Rectangle Fill="{DynamicResource Bg}" Opacity="0.88"/>
+
+                            <!-- Гирлянда висит под шапкой, текст и аккаунт остаются читаемыми -->
+                            <views:GarlandOverlay x:Name="Garland" VerticalAlignment="Bottom" Height="24"
+                                                  Visibility="Collapsed"/>
+
+                            <DockPanel Height="64" Panel.ZIndex="1" Background="Transparent">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{DynamicResource IconUser}" Width="18" Height="18" Margin="0,0,10,0" Opacity="0.7"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <ComboBox x:Name="AccountBox" Style="{DynamicResource NingCombo}" Width="240" Height="36"
+                                              SelectionChanged="AccountBox_Changed"/>
+                                </StackPanel>
+                                <TextBlock x:Name="PageTitle" Text="Главная" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Сюда загружаются вкладки (UserControls).
+                         На широких мониторах контент ограничен по ширине и стоит по центру. -->
+                    <Grid Grid.Row="1" HorizontalAlignment="Center"
+                          Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid},
+                                  Converter={StaticResource ClampWidth}, ConverterParameter=1608}">
+                        <ContentControl x:Name="PageHost" Margin="{DynamicResource UiPageMargin}"/>
+                    </Grid>
+
+                    <!-- Нижняя панель уведомлений -->
+                    <Border x:Name="BottomBar" Grid.Row="2" Background="{DynamicResource Card}" CornerRadius="10" Height="48"
+                            Margin="24,8,24,16" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+                        <Grid Margin="16,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Ellipse x:Name="StatusIcon" Width="9" Height="9" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="StatusLine" Grid.Column="1" Foreground="{DynamicResource Text}" FontSize="13"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
+                            <ProgressBar x:Name="Progress" Grid.Column="2" Width="180" Height="6" Minimum="0" Maximum="1"
+                                         Foreground="{DynamicResource Accent}" Background="{DynamicResource Card2}" BorderThickness="0"
+                                         VerticalAlignment="Center" Margin="10,0" Visibility="Collapsed"/>
+
+                            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                <Button x:Name="DetailsBtn" Style="{DynamicResource GhostButton}" Content="Подробнее" Height="30"
+                                        Padding="10,0" FontSize="12" Margin="10,0,0,0" Visibility="Collapsed" Click="DetailsBtn_Click"/>
+                                <Button Style="{DynamicResource IconButton}" Width="28" Height="28" Margin="8,0,0,0" BorderThickness="0"
+                                        Click="CloseStatus_Click">
+                                    <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="1.8"
+                                          Stretch="Uniform" Width="10" Height="10"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Зимнее оформление: снег поверх всего окна (мышь не перехватывает) -->
+        <views:SnowOverlay x:Name="Snow" Grid.ColumnSpan="2" Panel.ZIndex="50" Visibility="Collapsed"/>
+
+        <!-- Сугробы у нижней кромки окна -->
+        <views:SnowbanksOverlay x:Name="Snowbanks" Grid.ColumnSpan="2" Panel.ZIndex="51" Height="64"
+                                VerticalAlignment="Bottom" Visibility="Collapsed"/>
+
+        <!-- Пасхалка Konami: вращающаяся радужная пелена поверх интерфейса -->
+        <Grid x:Name="Disco" Grid.ColumnSpan="2" Panel.ZIndex="60" Visibility="Collapsed"
+              IsHitTestVisible="False" ClipToBounds="True">
+            <Rectangle x:Name="DiscoSheet" Width="1600" Height="1600" Opacity="0.14" IsHitTestVisible="False"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <Rectangle.RenderTransform>
+                    <RotateTransform x:Name="DiscoSpin"/>
+                </Rectangle.RenderTransform>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF4D4D" Offset="0"/>
+                        <GradientStop Color="#FFD166" Offset="0.09"/>
+                        <GradientStop Color="#4DDAFF" Offset="0.18"/>
+                        <GradientStop Color="#6BFF9E" Offset="0.27"/>
+                        <GradientStop Color="#C98BFF" Offset="0.36"/>
+                        <GradientStop Color="#FF4D4D" Offset="0.45"/>
+                        <GradientStop Color="#FFD166" Offset="0.54"/>
+                        <GradientStop Color="#4DDAFF" Offset="0.63"/>
+                        <GradientStop Color="#6BFF9E" Offset="0.72"/>
+                        <GradientStop Color="#C98BFF" Offset="0.81"/>
+                        <GradientStop Color="#FF4D4D" Offset="0.90"/>
+                        <GradientStop Color="#FFD166" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
+        <!-- Слой для модальных окон (перекрывает всё) -->
+        <Grid x:Name="ModalOverlay" Grid.ColumnSpan="2" Background="{DynamicResource Scrim}" Visibility="Collapsed" Panel.ZIndex="99"
+              MouseDown="ModalOverlay_MouseDown">
+            <ContentControl x:Name="ModalContent" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,6 @@
+<UserControl x:Class="NingLauncher.Views.GarlandOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Canvas x:Name="Field" Height="40"/>
+</UserControl>

@@ -1,0 +1,73 @@
+<UserControl x:Class="NingLauncher.Views.AddInstanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+            CornerRadius="16" Width="620" Padding="24">
+        <StackPanel>
+            <Grid Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Новый инстанс" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="Отдельная папка со своими модами, мирами и настройками"
+                               Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="30" Height="30"
+                        Style="{DynamicResource IconButton}" Click="Cancel_Click" ToolTip="Закрыть">
+                    <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="2"
+                          Stretch="Uniform" Width="11" Height="11"/>
+                </Button>
+            </Grid>
+
+            <TextBlock Text="Название" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+            <TextBox x:Name="NameBox" Style="{DynamicResource NingTextBox}" MaxLength="40"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,14,0,12">
+                <RadioButton x:Name="ModeInstall" Content="Установить" IsChecked="True" GroupName="imode"
+                             Margin="0,0,20,0" Checked="Mode_Changed"/>
+                <RadioButton x:Name="ModePath" Content="Подключить существующую .minecraft" GroupName="imode"
+                             Checked="Mode_Changed"/>
+            </StackPanel>
+
+            <Border Background="{DynamicResource Card2}" CornerRadius="10" Padding="14">
+                <Grid>
+                    <StackPanel x:Name="InstallPanel">
+                        <TextBlock Text="Версия Minecraft" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="McBox" Style="{DynamicResource NingCombo}"/>
+                        <TextBlock x:Name="LoadStatus" Text="Загрузка списка версий…" Foreground="{DynamicResource Muted}"
+                                   FontSize="11" Margin="0,6,0,0"/>
+                        <CheckBox x:Name="SnapBox" Content="Показывать снапшоты и старые версии" Margin="0,10,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                        <TextBlock Text="Загрузчик" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,12,0,4"/>
+                        <ComboBox x:Name="LoaderBox" Style="{DynamicResource NingCombo}" SelectedIndex="0">
+                            <ComboBoxItem Content="Fabric" Tag="fabric"/>
+                            <ComboBoxItem Content="NeoForge" Tag="neoforge"/>
+                            <ComboBoxItem Content="Без загрузчика" Tag="vanilla"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel x:Name="PathPanel" Visibility="Collapsed">
+                        <TextBlock Text="Папка .minecraft" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource GhostButton}" Content="Обзор…"
+                                    Width="96" Height="38" Margin="8,0,0,0" Click="Browse_Click"/>
+                            <TextBox x:Name="PathBox" Style="{DynamicResource NingTextBox}" LostFocus="PathBox_LostFocus"/>
+                        </DockPanel>
+                        <TextBlock Text="Версия" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,12,0,4"/>
+                        <ComboBox x:Name="LocalBox" Style="{DynamicResource NingCombo}"/>
+                        <TextBlock x:Name="PathStatus" Foreground="{DynamicResource Muted}" FontSize="11"
+                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Danger}" FontSize="12"
+                       Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Style="{DynamicResource GhostButton}" Content="Отмена" Width="110" Height="40"
+                        Margin="0,0,8,0" Click="Cancel_Click"/>
+                <Button x:Name="OkButton" Style="{DynamicResource PrimaryButton}" Content="Создать" Width="150"
+                        Height="40" Click="Ok_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,7 @@
+<UserControl x:Class="NingLauncher.Views.SnowbanksOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False" Focusable="False" ClipToBounds="True"
+             VerticalAlignment="Bottom">
+    <Canvas x:Name="Field" IsHitTestVisible="False"/>
+</UserControl>

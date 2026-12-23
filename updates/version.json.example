@@ -1,0 +1,10 @@
+{
+  "version": "3.1.0",
+  "url": "NingLauncher-3.1.0.zip",
+  "mirrors": [],
+  "sha256": "замените-на-нижний-регистр-sha256-архива",
+  "size": 0,
+  "notes": "Что нового",
+  "mandatory": false,
+  "minVersion": ""
+}

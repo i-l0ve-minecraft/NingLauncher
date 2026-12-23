@@ -1,0 +1,82 @@
+<UserControl x:Class="NingLauncher.Views.InstanceSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{DynamicResource Card}" CornerRadius="18" Width="600" MaxHeight="700" Padding="24" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Верхняя панель с заголовком и крестиком -->
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Настройки сборки" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource Text}"/>
+                    <TextBlock x:Name="InstanceNameText" FontSize="14" Foreground="{DynamicResource Accent}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <!-- Кнопка закрытия -->
+                <!-- Кнопка закрытия -->
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="30" Height="30" Style="{DynamicResource IconButton}" Click="Close_Click" ToolTip="Закрыть">
+                    <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="2"
+                          Stretch="Uniform" Width="11" Height="11"/>
+                </Button>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Выделение ОЗУ (МБ)" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                    <CheckBox x:Name="UseGlobalRam" Content="Использовать глобальные настройки" IsChecked="True" Margin="0,0,0,8" Checked="UseGlobalRam_Changed" Unchecked="UseGlobalRam_Changed"/>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock x:Name="RamText" Text="3072 МБ" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Slider x:Name="RamSlider" Minimum="1024" Maximum="16384" TickFrequency="512" IsSnapToTickEnabled="True" Value="3072" Margin="0,0,16,0" ValueChanged="Ram_Changed"/>
+                    </DockPanel>
+
+                    <Separator Background="{DynamicResource Line}" Margin="0,16"/>
+
+                    <TextBlock Text="Java" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="JavaHint" Foreground="{DynamicResource Muted}" FontSize="11"
+                               Margin="0,0,0,8" TextWrapping="Wrap"/>
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource GhostButton}" Content="Обзор…"
+                                Height="38" Width="96" Margin="8,0,0,0" Click="BrowseJava_Click"/>
+                        <ComboBox x:Name="JavaBox" Style="{DynamicResource NingCombo}"
+                                  SelectionChanged="Java_Changed"/>
+                    </DockPanel>
+
+                    <Separator Background="{DynamicResource Line}" Margin="0,16"/>
+
+                    <TextBlock Text="Файлы игры" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="SizeLine" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="RepairButton" Style="{DynamicResource GhostButton}" Content="Починить файлы игры"
+                                Height="34" Padding="12,0" Click="Repair_Click"
+                                ToolTip="Проверить и докачать библиотеки, ассеты и версию, не трогая моды и миры"/>
+                        <TextBlock x:Name="RepairStatus" Foreground="{DynamicResource Muted}" FontSize="11"
+                                   VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+
+                    <Separator Background="{DynamicResource Line}" Margin="0,16"/>
+
+                    <TextBlock Text="Пользовательские хуки запуска" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Text}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Хуки выполняются в рабочей директории сборки со следующими переменными:&#10;$INST_NAME, $INST_ID, $INST_DIR, $INST_MC_DIR, $INST_JAVA, $INST_JAVA_ARGS" 
+                               Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,16" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Перед запуском (Pre-launch)" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox x:Name="PreLaunchBox" Style="{DynamicResource NingTextBox}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Обертка (Wrapper)" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox x:Name="WrapperBox" Style="{DynamicResource NingTextBox}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="После закрытия (Post-exit)" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox x:Name="PostExitBox" Style="{DynamicResource NingTextBox}" Margin="0,0,0,12"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{DynamicResource GhostButton}" Content="Открыть папку" Height="40" Margin="0,0,12,0" Click="OpenFolder_Click"/>
+                <Button Style="{DynamicResource PrimaryButton}" Content="Сохранить" Height="40" Width="120" Click="Save_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Тема «Paper» (Бумага / чтение). Сгенерирована вместе с артом Assets/Backdrops/paper.jpg -->
+    <SolidColorBrush x:Key="Bg" Color="#F6F1E7"/>
+    <SolidColorBrush x:Key="Rail" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Side" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Card" Color="#FFFDF8"/>
+    <SolidColorBrush x:Key="Card2" Color="#FAF6EE"/>
+    <SolidColorBrush x:Key="Hover" Color="#EBE6DC"/>
+    <SolidColorBrush x:Key="Line" Color="#E5E0D6"/>
+    <SolidColorBrush x:Key="Text" Color="#24211B"/>
+    <SolidColorBrush x:Key="Muted" Color="#6F6A5E"/>
+    <SolidColorBrush x:Key="Accent" Color="#2E7D5B"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#286E50"/>
+    <SolidColorBrush x:Key="AccentDim" Color="#D2DCCD"/>
+    <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Danger" Color="#D92D4B"/>
+
+    <!-- Полупрозрачные слои: затемнение модалок и кнопки поверх картинок -->
+    <SolidColorBrush x:Key="Scrim" Color="#66101822"/>
+    <SolidColorBrush x:Key="Glass" Color="#B3101822"/>
+    <SolidColorBrush x:Key="OnImage" Color="#E6EBF2"/>
+    <SolidColorBrush x:Key="OnImageStrong" Color="#FFFFFF"/>
+    <Color x:Key="AccentColor">#2E7D5B</Color>
+
+    <!-- Подложка под текст на большой картинке Главной -->
+    <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00000000" Offset="0"/>
+        <GradientStop Color="#1A000000" Offset="0.45"/>
+        <GradientStop Color="#A6000000" Offset="0.78"/>
+        <GradientStop Color="#D9000000" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Снежинки зимнего оформления -->
+    <SolidColorBrush x:Key="Snow" Color="#9FB0C8"/>
+    <LinearGradientBrush x:Key="SnowBankFar" StartPoint="0,1" EndPoint="0,0">
+        <GradientStop Color="#409FB0C8" Offset="0"/>
+        <GradientStop Color="#009FB0C8" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SnowBankNear" StartPoint="0,1" EndPoint="0,0">
+        <GradientStop Color="#7A9FB0C8" Offset="0"/>
+        <GradientStop Color="#109FB0C8" Offset="1"/>
+    </LinearGradientBrush>
+</ResourceDictionary>

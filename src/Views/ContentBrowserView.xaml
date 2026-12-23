@@ -1,0 +1,398 @@
+<UserControl x:Class="NingLauncher.Views.ContentBrowserView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:NingLauncher.Helpers">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
+
+        <!-- Элемент списка разделов слева -->
+        <Style x:Key="NavItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="9,7" Margin="0,1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentDim}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Чип категории Modrinth -->
+        <Style x:Key="CategoryChip" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7" Padding="9,4" Margin="0,0,5,0"
+                                BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Card2}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentDim}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+            CornerRadius="16" Width="1040" Height="600" Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Установить контент" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock x:Name="HeaderSubtitle" Foreground="{DynamicResource Muted}" FontSize="12"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="30" Height="30"
+                        Style="{DynamicResource IconButton}" Click="Close_Click" ToolTip="Закрыть">
+                    <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="2"
+                          Stretch="Uniform" Width="11" Height="11"/>
+                </Button>
+            </Grid>
+
+            <!-- Разделы и содержимое -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="248"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Background="{DynamicResource Card2}" CornerRadius="12" Padding="6" Margin="0,0,16,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ListBox x:Name="NavList" Background="Transparent" BorderThickness="0"
+                                 ItemContainerStyle="{StaticResource NavItemStyle}"
+                                 SelectionChanged="Nav_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="{Binding IndentMargin}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0"
+                                                Background="{DynamicResource Card}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Glyph}" FontSize="11" FontWeight="Bold"
+                                                       Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource Text}"
+                                                       FontWeight="{Binding TitleWeight}"/>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="10.5"
+                                                       Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding HasSubtitle, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="10.5"
+                                                   Foreground="{DynamicResource Muted}" VerticalAlignment="Center"
+                                                   Margin="6,0,0,0"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+                </Border>
+
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Название раздела и действия -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="SectionTitle" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="SectionSubtitle" FontSize="11.5" Foreground="{DynamicResource Muted}"
+                                       Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BulkButton" Style="{DynamicResource PrimaryButton}" Content="Скачать все"
+                                    Height="34" Padding="14,0" Margin="0,0,8,0" Click="Bulk_Click"
+                                    Visibility="Collapsed" ToolTip="Установить все моды этого раздела"/>
+                            <ComboBox x:Name="SortBox" Style="{DynamicResource NingCombo}" Width="168" Height="34"
+                                      Margin="0,0,8,0" Visibility="Collapsed" SelectionChanged="Sort_Changed"/>
+                            <Button x:Name="RefreshButton" Style="{DynamicResource GhostButton}" Content="Обновить"
+                                    Height="34" Padding="12,0" Click="Refresh_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Поиск -->
+                    <Grid Grid.Row="1" Margin="0,12,0,8">
+                        <TextBox x:Name="SearchBox" Style="{DynamicResource NingTextBox}" Height="36"
+                                 TextChanged="Search_TextChanged"/>
+                        <TextBlock x:Name="SearchPlaceholder" Text="Поиск по названию или описанию"
+                                   Foreground="{DynamicResource Muted}" FontSize="13" Margin="12,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    </Grid>
+
+                    <!-- Категории Modrinth -->
+                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  Margin="0,0,0,6">
+                        <ItemsControl x:Name="CategoriesList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ToggleButton Content="{Binding DisplayName}" Style="{StaticResource CategoryChip}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}" Tag="{Binding}"
+                                                  Checked="Category_Changed" Unchecked="Category_Changed"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <Grid Grid.Row="3" Margin="6,4,8,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="КОНТЕНТ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Muted}"/>
+                        <TextBlock x:Name="CountLabel" Grid.Column="1" FontSize="10" FontWeight="Bold"
+                                   Foreground="{DynamicResource Muted}"/>
+                    </Grid>
+
+                    <!-- Список контента -->
+                    <Grid Grid.Row="4">
+                        <TextBlock x:Name="EmptyText" Foreground="{DynamicResource Muted}" FontSize="13"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460" IsHitTestVisible="False"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <ItemsControl x:Name="ContentList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="Transparent" BorderBrush="{DynamicResource Line}"
+                                                    BorderThickness="0,0,0,1" Padding="6,9" Cursor="Hand"
+                                                    Tag="{Binding}" MouseLeftButtonUp="Row_Click">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Border Width="38" Height="38" CornerRadius="8"
+                                                                Background="{DynamicResource Card2}" Margin="0,0,12,0">
+                                                            <Grid>
+                                                                <TextBlock Text="{Binding Initial}" FontSize="15"
+                                                                           FontWeight="Bold" Foreground="{DynamicResource Muted}"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                <Image Source="{Binding IconUrl}" Stretch="UniformToFill"/>
+                                                            </Grid>
+                                                        </Border>
+
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Title}" FontSize="13"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource Text}"
+                                                                           TextTrimming="CharacterEllipsis" MaxWidth="420"/>
+                                                                <TextBlock Text="{Binding Badge}" FontSize="10"
+                                                                           Foreground="{DynamicResource Accent}"
+                                                                           VerticalAlignment="Center" Margin="8,0,0,0"
+                                                                           Visibility="{Binding HasBadge, Converter={StaticResource BoolToVis}}"/>
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                                       Foreground="{DynamicResource Muted}"
+                                                                       TextTrimming="CharacterEllipsis" MaxWidth="520"
+                                                                       Margin="0,2,0,0"/>
+                                                            <TextBlock Text="{Binding Meta}" FontSize="10.5"
+                                                                       Foreground="{DynamicResource Muted}"
+                                                                       Margin="0,2,0,0"
+                                                                       Visibility="{Binding HasMeta, Converter={StaticResource BoolToVis}}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                                VerticalAlignment="Center">
+                                                        <Button Style="{DynamicResource IconButton}" Width="30" Height="30"
+                                                                Margin="0,0,8,0" Tag="{Binding}" Click="OpenLink_Click"
+                                                                ToolTip="Открыть страницу в браузере"
+                                                                Visibility="{Binding HasLink, Converter={StaticResource BoolToVis}}">
+                                                            <Path Data="M14,3 H21 V10 M21,3 L11.5,12.5 M9,4 H4 V20 H20 V15"
+                                                                  Stroke="{DynamicResource Muted}" StrokeThickness="1.6"
+                                                                  Stretch="Uniform" Width="13" Height="13"/>
+                                                        </Button>
+                                                        <TextBlock Text="Установлено" FontSize="11"
+                                                                   Foreground="{DynamicResource Accent}"
+                                                                   VerticalAlignment="Center" Margin="0,0,10,0"
+                                                                   Visibility="{Binding InstalledLabelVisible, Converter={StaticResource BoolToVis}}"/>
+                                                        <Button Content="{Binding ActionText}"
+                                                                Style="{DynamicResource PrimaryButton}" Height="32"
+                                                                Padding="14,0" FontSize="12" Tag="{Binding}"
+                                                                Click="Install_Click"
+                                                                Visibility="{Binding ShowAction, Converter={StaticResource BoolToVis}}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button x:Name="MoreButton" Style="{DynamicResource GhostButton}" Content="Показать ещё"
+                                        Height="34" Padding="14,0" HorizontalAlignment="Center" Margin="0,12,0,4"
+                                        Click="More_Click" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Статус -->
+            <TextBlock x:Name="StatusText" Grid.Row="2" FontSize="12" Foreground="{DynamicResource Muted}"
+                       Margin="0,12,0,0" TextWrapping="Wrap"/>
+
+            <!-- Страница проекта Modrinth -->
+            <Grid x:Name="DetailOverlay" Grid.RowSpan="3" Margin="-20" Background="{DynamicResource Scrim}"
+                  Visibility="Collapsed" Panel.ZIndex="10" MouseDown="DetailOverlay_MouseDown">
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                        CornerRadius="14" Width="820" Height="540" Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{DynamicResource IconButton}" Width="30" Height="30"
+                                        Click="DetailBack_Click" ToolTip="Назад к списку">
+                                    <Path Data="M14,4 L6,12 L14,20" Stroke="{DynamicResource Muted}"
+                                          StrokeThickness="2" Stretch="Uniform" Width="11" Height="11"/>
+                                </Button>
+                                <TextBlock x:Name="DetailType" FontSize="11" Foreground="{DynamicResource Accent}"
+                                           VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            </StackPanel>
+
+                            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Width="30" Height="30"
+                                    Style="{DynamicResource IconButton}" Click="DetailClose_Click" ToolTip="Закрыть">
+                                <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}"
+                                      StrokeThickness="2" Stretch="Uniform" Width="11" Height="11"/>
+                            </Button>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,8,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Width="64" Height="64" CornerRadius="12" Background="{DynamicResource Card2}"
+                                            Margin="0,0,14,0" VerticalAlignment="Top">
+                                        <Image x:Name="DetailIcon" Stretch="UniformToFill"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock x:Name="DetailTitle" FontSize="21" FontWeight="Bold"
+                                                   TextWrapping="Wrap" Foreground="{DynamicResource Text}"/>
+                                        <TextBlock x:Name="DetailMeta" FontSize="12" Foreground="{DynamicResource Muted}"
+                                                   Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                        <Button x:Name="DetailLinkButton" Style="{DynamicResource GhostButton}"
+                                                Height="30" Padding="10,0" Margin="0,9,0,0" HorizontalAlignment="Left"
+                                                Click="DetailOpenBrowser_Click" ToolTip="Открыть страницу в браузере">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="M14,3 H21 V10 M21,3 L11.5,12.5 M9,4 H4 V20 H20 V15"
+                                                      Stroke="{DynamicResource Accent}" StrokeThickness="1.6"
+                                                      Stretch="Uniform" Width="11" Height="11"/>
+                                                <TextBlock x:Name="DetailLinkText" Text="Открыть на Modrinth"
+                                                           Margin="6,0,0,0" FontSize="11.5" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource Accent}"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Версия для этой сборки" FontSize="13" FontWeight="SemiBold"
+                                           Margin="0,16,0,6"/>
+                                <TextBlock x:Name="DetailVersion" FontSize="12" Foreground="{DynamicResource Muted}"
+                                           TextWrapping="Wrap"/>
+
+                                <StackPanel x:Name="DetailDepsPanel" Margin="0,14,0,0">
+                                    <TextBlock Text="Обязательные зависимости (скачаются автоматически)"
+                                               FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <ItemsControl x:Name="DetailDepsList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock FontSize="12" Foreground="{DynamicResource Muted}"
+                                                           Margin="0,2" TextWrapping="Wrap">
+                                                    <Run Text="• "/>
+                                                    <Run Text="{Binding Title, Mode=OneWay}"/>
+                                                    <Run Text="{Binding Note, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="DetailNoDeps" Text="Нет обязательных зависимостей"
+                                               FontSize="12" Foreground="{DynamicResource Muted}"/>
+                                </StackPanel>
+
+                                <TextBlock Text="Описание" FontSize="13" FontWeight="SemiBold" Margin="0,16,0,6"/>
+                                <TextBlock x:Name="DetailBody" FontSize="12.5" LineHeight="19" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Text}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Grid Grid.Row="2" Margin="0,12,0,0">
+                            <TextBlock x:Name="DetailStatus" FontSize="12" Foreground="{DynamicResource Muted}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,150,0"/>
+                            <Button x:Name="DetailInstallButton" HorizontalAlignment="Right"
+                                    Style="{DynamicResource PrimaryButton}" Height="36" Padding="16,0"
+                                    Content="Установить" Click="DetailInstall_Click"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

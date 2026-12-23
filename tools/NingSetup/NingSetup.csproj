@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NingLauncherSetup</AssemblyName>
+    <RootNamespace>NingSetup</RootNamespace>
+    <ApplicationIcon>..\..\src\Assets\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- app.zip готовит tools\build-installer.ps1 (publish лаунчера + упаковка) -->
+    <EmbeddedResource Include="Resources\app.zip" LogicalName="app.zip" Condition="Exists('Resources\app.zip')" />
+  </ItemGroup>
+
+</Project>

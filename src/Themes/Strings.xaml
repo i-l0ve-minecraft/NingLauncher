@@ -1,0 +1,16 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">NingLauncher</sys:String>
+    <sys:String x:Key="NavHome">Главная</sys:String>
+    <sys:String x:Key="NavServer">О сервере</sys:String>
+    <sys:String x:Key="NavNews">Новости</sys:String>
+    <sys:String x:Key="NavRules">Правила</sys:String>
+    <sys:String x:Key="NavChat">Чат</sys:String>
+    <sys:String x:Key="NavVersions">Версии</sys:String>
+    <sys:String x:Key="NavAccount">Аккаунт</sys:String>
+    <sys:String x:Key="NavCosmetics">Косметика</sys:String>
+    <sys:String x:Key="NavAdmin">Администратор</sys:String>
+    <sys:String x:Key="NavSettings">Настройки</sys:String>
+    <sys:String x:Key="PlayButton">ИГРАТЬ</sys:String>
+</ResourceDictionary>

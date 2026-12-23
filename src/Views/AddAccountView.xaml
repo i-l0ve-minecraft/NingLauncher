@@ -1,0 +1,82 @@
+<UserControl x:Class="NingLauncher.Views.AddAccountView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+            CornerRadius="16" Width="560" Padding="24">
+        <StackPanel>
+            <Grid Margin="0,0,0,16">
+                <TextBlock Text="Добавить аккаунт" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="30" Height="30"
+                        Style="{DynamicResource IconButton}" Click="Cancel_Click" ToolTip="Закрыть">
+                    <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="2"
+                          Stretch="Uniform" Width="11" Height="11"/>
+                </Button>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <RadioButton x:Name="ModeOffline" Content="Оффлайн" IsChecked="True" GroupName="amode"
+                             Margin="0,0,18,0" Checked="Mode_Changed"/>
+                <RadioButton x:Name="ModeMicrosoft" Content="Microsoft" GroupName="amode"
+                             Margin="0,0,18,0" Checked="Mode_Changed"/>
+                <RadioButton x:Name="ModeApply" Content="Заявка" GroupName="amode" Checked="Mode_Changed"/>
+            </StackPanel>
+
+            <Border Background="{DynamicResource Card2}" CornerRadius="10" Padding="16">
+                <Grid>
+                    <!-- Оффлайн -->
+                    <StackPanel x:Name="OfflinePanel">
+                        <TextBlock Text="Ник игрока" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBlock Text="3–16 символов: латиница, цифры и «_»" Foreground="{DynamicResource Muted}"
+                                   FontSize="11" Margin="0,0,0,6"/>
+                        <TextBox x:Name="NickBox" Style="{DynamicResource NingTextBox}" MaxLength="16"/>
+
+                        <TextBlock Text="Пароль от сайта" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,12,0,4"/>
+                        <PasswordBox x:Name="OfflinePassBox" Style="{DynamicResource NingPasswordBox}"/>
+
+                        <TextBlock x:Name="OfflineError" Foreground="{DynamicResource Danger}" FontSize="12"
+                                   Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <Button x:Name="AddOfflineBtn" Style="{DynamicResource PrimaryButton}" Content="Добавить"
+                                Height="40" Margin="0,12,0,0" Click="AddOffline_Click"/>
+                    </StackPanel>
+
+                    <!-- Microsoft -->
+                    <StackPanel x:Name="MicrosoftPanel" Visibility="Collapsed">
+                        <TextBlock Text="Вход через браузер" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                        <Button x:Name="MsButton" Style="{DynamicResource PrimaryButton}" Content="Войти через Microsoft"
+                                Height="40" Click="Microsoft_Click"/>
+
+                        <TextBlock Text="Пароль от сайта NingMine" Foreground="{DynamicResource Muted}" FontSize="12"
+                                   Margin="0,12,0,4"/>
+                        <PasswordBox x:Name="MsPassBox" Style="{DynamicResource NingPasswordBox}"/>
+
+                        <TextBlock x:Name="MsStatus" Foreground="{DynamicResource Muted}" FontSize="11"
+                                   Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <Button x:Name="AddMsBtn" Style="{DynamicResource PrimaryButton}" Content="Завершить добавление"
+                                Height="40" Margin="0,10,0,0" Click="AddMs_Click" IsEnabled="False"/>
+                    </StackPanel>
+
+                    <!-- Заявка -->
+                    <StackPanel x:Name="ApplyPanel" Visibility="Collapsed">
+                        <TextBlock Text="Ник" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ApplyNickBox" Style="{DynamicResource NingTextBox}" MaxLength="16"/>
+
+                        <TextBlock Text="Пароль" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,10,0,4"/>
+                        <PasswordBox x:Name="ApplyPassBox" Style="{DynamicResource NingPasswordBox}"/>
+
+                        <TextBlock Text="Повторите пароль" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,10,0,4"/>
+                        <PasswordBox x:Name="ApplyPassRepeatBox" Style="{DynamicResource NingPasswordBox}"/>
+
+                        <TextBlock Text="Telegram (необязательно)" Foreground="{DynamicResource Muted}" FontSize="12"
+                                   Margin="0,10,0,4"/>
+                        <TextBox x:Name="ApplyTelegramBox" Style="{DynamicResource NingTextBox}"/>
+
+                        <TextBlock x:Name="ApplyStatus" Foreground="{DynamicResource Muted}" FontSize="11"
+                                   Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <Button x:Name="ApplyBtn" Style="{DynamicResource PrimaryButton}" Content="Отправить заявку"
+                                Height="40" Margin="0,10,0,0" Click="Apply_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,24 @@
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Сборка
+[Bb]in/
+[Oo]bj/
+dist/
+tools/NingSetup/Resources/app.zip
+*.log
+
+# Локальные тестовые данные и служебные папки
+src/.dev-*/
+src/.screens/
+src/.dsh/
+src/.site-staging/
+src/.tmp-site/
+src/dist-auth-*/
+
+# ОС
+Thumbs.db
+.DS_Store
