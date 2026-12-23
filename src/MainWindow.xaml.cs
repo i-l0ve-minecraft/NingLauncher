@@ -1289,6 +1289,14 @@ public partial class MainWindow : Window
     /// Логический размер содержимого = viewport / масштаб: LayoutTransform растягивает его
     /// обратно до окна, поэтому при 110 % ничего не обрезается, а страницы скроллятся внутри.
     /// </summary>
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (NavColumn == null) return;
+        bool expanded = ActualWidth >= 1180;
+        NavColumn.Width = new GridLength(expanded ? 204 : 72);
+        Resources["NavLabelVisibility"] = expanded ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void ApplyRootSize()
     {
         if (UiViewport == null || UiRoot == null) return;

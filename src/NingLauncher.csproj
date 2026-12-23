@@ -9,7 +9,7 @@
     <AssemblyName>NingLauncher</AssemblyName>
     <RootNamespace>NingLauncher</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>3.4.2</Version>
+    <Version>3.4.3</Version>
     <RollForward>LatestMajor</RollForward>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

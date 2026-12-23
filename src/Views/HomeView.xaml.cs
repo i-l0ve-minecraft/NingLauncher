@@ -69,6 +69,7 @@ public partial class HomeView : UserControl
         Unloaded += (_, _) =>
         {
             _statusTimer.Stop();
+            ResetPlayButton();
             Unsubscribe();
         };
 
@@ -215,6 +216,17 @@ public partial class HomeView : UserControl
         if (!_ready) return;
         _cfg.ActiveInstance = ActiveInstance?.Id ?? "";
         _cfg.Save();
+        UpdateHero();
+    }
+
+    private void Home_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (AsideColumn == null || Aside == null || MainColumn == null) return;
+        bool stacked = ActualWidth < 920;
+        AsideColumn.Width = new GridLength(stacked ? 0 : 300);
+        Grid.SetColumn(Aside, stacked ? 0 : 1);
+        Grid.SetRow(Aside, stacked ? 1 : 0);
+        MainColumn.Margin = new Thickness(0, 0, stacked ? 0 : 20, stacked ? 20 : 0);
     }
 
     private void Play_Click(object sender, RoutedEventArgs e)
@@ -277,6 +289,7 @@ public partial class HomeView : UserControl
     private void ResetPlayButton()
     {
         _playJokeTimer.Stop();
+        _playClicks = 0;
 
         if (_playJokeTip != null)
         {
@@ -305,7 +318,7 @@ public partial class HomeView : UserControl
             InstanceOpenRequested?.Invoke(instance);
     }
 
-    private void InstanceTile_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void InstanceTile_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement el && el.Tag is Instance instance)
             InstanceOpenRequested?.Invoke(instance);
@@ -361,7 +374,7 @@ public partial class HomeView : UserControl
         HeroChip.Text = instance.Subtitle.ToUpperInvariant();
         HeroTitle.Text = instance.Name;
         HeroMeta.Text = instance.LastPlayedAt is { } played
-            ? $"Вы играли {HomeAgo(played)} · {instance.HomeMeta}"
+            ? $"Вы играли {HomeAgo(played)} · {instance.Subtitle}"
             : $"{instance.Subtitle} · ещё не запускалась";
         PlayLabel.Text = instance.LastPlayedAt != null ? "ПРОДОЛЖИТЬ" : "ИГРАТЬ";
 

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -11,7 +10,7 @@ namespace NingLauncher.Services;
 public static class ImageCache
 {
     private static readonly HttpClient Http = CreateClient();
-    private static readonly ConcurrentDictionary<string, Task<ImageSource?>> Cache = new();
+    private static readonly AsyncResourceCache<(string Url, int Width), ImageSource> Cache = new(256);
 
     private static HttpClient CreateClient()
     {
@@ -24,28 +23,25 @@ public static class ImageCache
     {
         if (string.IsNullOrWhiteSpace(url)) return Task.FromResult<ImageSource?>(null);
 
-        string key = decodeWidth + "|" + url;
-        return Cache.GetOrAdd(key, _ => LoadAsync(url, decodeWidth, key));
+        return Cache.GetAsync((url, decodeWidth), () => LoadAsync(url, decodeWidth));
     }
 
-    private static async Task<ImageSource?> LoadAsync(string url, int decodeWidth, string key)
+    private static async Task<ImageSource?> LoadAsync(string url, int decodeWidth)
     {
         try
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return null;
 
-            using var resp = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using var resp = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode) return null;
 
-            var bytes = await resp.Content.ReadAsByteArrayAsync();
-            var image = Decode(bytes, decodeWidth);
-            if (image == null) Cache.TryRemove(key, out _);
-            return image;
+            var bytes = await resp.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
+            return await Task.Run(() => Decode(bytes, decodeWidth)).ConfigureAwait(false);
         }
         catch
         {
             // Неудачную загрузку не кэшируем: следующий вход попробует снова.
-            Cache.TryRemove(key, out _);
             return null;
         }
     }
@@ -54,9 +50,10 @@ public static class ImageCache
     {
         try
         {
+            using var stream = new MemoryStream(bytes, writable: false);
             var bmp = new BitmapImage();
             bmp.BeginInit();
-            bmp.StreamSource = new MemoryStream(bytes);
+            bmp.StreamSource = stream;
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
             if (decodeWidth > 0) bmp.DecodePixelWidth = decodeWidth;

@@ -97,7 +97,7 @@ public partial class VersionsView : UserControl
         }
     }
 
-    private void Instance_Click(object sender, MouseButtonEventArgs e)
+    private void Instance_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement el && el.DataContext is Instance instance)
         {

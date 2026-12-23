@@ -5,37 +5,45 @@
              xmlns:controls="clr-namespace:NingLauncher.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600">
+             SizeChanged="Home_SizeChanged" mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,16">
     <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="360"/>
+            <ColumnDefinition x:Name="AsideColumn" Width="300"/>
         </Grid.ColumnDefinitions>
 
         <!-- ЛЕВАЯ КОЛОНКА: большая картинка темы, запуск и библиотека -->
-        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
-            <StackPanel MaxWidth="1600" HorizontalAlignment="Left">
-                <Border HorizontalAlignment="Left" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
-                        BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,0,12">
+        <StackPanel x:Name="MainColumn" Grid.Column="0" Margin="0,0,20,0">
+                <Border Margin="0,0,0,14">
                     <TextBlock x:Name="StatusLabel" Text="Fabric и NeoForge, моды и сервер NingMine — в один клик"
-                               Foreground="{DynamicResource Text}" FontSize="12"/>
+                               Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap"/>
                 </Border>
 
                 <!-- Картинка зависит от темы; поверх неё — частицы темы и подписи -->
-                <Border x:Name="HeroCard" CornerRadius="16" Height="330" ClipToBounds="True"
+                <Border x:Name="HeroCard" CornerRadius="16" Height="250" ClipToBounds="True"
                         Background="{DynamicResource Card2}">
                     <Grid>
                         <Image x:Name="HeroImage" Stretch="UniformToFill"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <Rectangle Fill="{DynamicResource HeroScrim}" IsHitTestVisible="False"/>
+                        <Rectangle IsHitTestVisible="False">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#100C110F" Offset="0"/>
+                                    <GradientStop Color="#CC0C110F" Offset="0.55"/>
+                                    <GradientStop Color="#F00C110F" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
 
-                        <views:HeroParticles x:Name="HeroParticles" Mode="none" Height="330"
+                        <views:HeroParticles x:Name="HeroParticles" Mode="none" Height="250"
                                              VerticalAlignment="Top"/>
 
                         <StackPanel VerticalAlignment="Bottom" Margin="24,0,24,20" IsHitTestVisible="False">
                             <TextBlock x:Name="HeroChip" Text="NINGMINE" FontSize="11" FontWeight="Bold"
                                        Foreground="{DynamicResource OnImage}" Opacity="0.85"/>
-                            <TextBlock x:Name="HeroTitle" Text="NingMine" FontSize="34" FontWeight="Bold"
+                            <TextBlock x:Name="HeroTitle" Text="NingMine" FontSize="32" FontWeight="Bold"
                                        Foreground="{DynamicResource OnImageStrong}" Margin="0,4,0,0"
                                        TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="HeroMeta" Text="Fabric и NeoForge, моды и сервер — в один клик"
@@ -56,22 +64,28 @@
                     </Grid>
                 </Border>
 
-                <!-- Кнопка запуска под картинкой -->
-                <Button x:Name="PlayButton" Style="{DynamicResource PrimaryButton}" Height="56" Margin="0,12,0,0"
-                        Click="Play_Click" PreviewMouseLeftButtonDown="PlayCard_PreviewMouseDown">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Data="{DynamicResource IconPlay}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              Width="20" Height="20" Stretch="Uniform"/>
-                        <TextBlock x:Name="PlayLabel" Text="ИГРАТЬ" Margin="10,0,0,0" FontWeight="Bold" FontSize="17"
-                                   VerticalAlignment="Center"
-                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                    </StackPanel>
-                </Button>
-
-                <ComboBox x:Name="InstanceBox" Style="{DynamicResource NingCombo}" Height="40" Margin="0,10,0,0"
-                          SelectionChanged="InstanceBox_Changed"/>
-                <TextBlock x:Name="HomeHint" Text="Выберите инстанс" Foreground="{DynamicResource Muted}"
-                           FontSize="11" Margin="2,8,0,0" TextWrapping="Wrap"/>
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                        CornerRadius="12" Padding="16" Margin="0,12,0,0" PreviewMouseLeftButtonDown="PlayCard_PreviewMouseDown">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="СБОРКА ДЛЯ ЗАПУСКА" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Muted}" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="InstanceBox" Grid.Row="1" Style="{DynamicResource NingCombo}" Height="44"
+                                  AutomationProperties.Name="Сборка для запуска" SelectionChanged="InstanceBox_Changed"/>
+                        <Button x:Name="PlayButton" Grid.Row="1" Grid.Column="1" Style="{DynamicResource PrimaryButton}"
+                                MinWidth="164" Height="44" Margin="12,0,0,0" Click="Play_Click" AutomationProperties.Name="Запустить выбранную сборку">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{DynamicResource IconPlay}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      Width="14" Height="14" Stretch="Uniform"/>
+                                <TextBlock x:Name="PlayLabel" Text="ИГРАТЬ" Margin="8,0,0,0" FontWeight="Bold" FontSize="13"
+                                           VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="HomeHint" Grid.Row="2" Grid.ColumnSpan="2" Text="Выберите инстанс" Foreground="{DynamicResource Muted}"
+                                   FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
 
                 <StackPanel x:Name="LibrarySection" Margin="0,22,0,0">
                     <Grid Margin="0,0,0,12">
@@ -93,20 +107,20 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="190" Height="206" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
-                                        BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,0,12,12" Cursor="Hand"
-                                        MouseLeftButtonUp="InstanceTile_Click" Tag="{Binding}" ToolTip="{Binding Dir}">
+                                <Button Width="214" Height="126" Style="{DynamicResource GhostButton}" Background="{DynamicResource Card}"
+                                        Padding="14" Margin="0,0,12,12" HorizontalContentAlignment="Stretch"
+                                        Click="InstanceTile_Click" Tag="{Binding}" ToolTip="{Binding Dir}" AutomationProperties.Name="{Binding Name}">
                                     <StackPanel>
-                                        <Border Height="126" CornerRadius="8" Background="{DynamicResource Card2}">
-                                            <TextBlock Text="{Binding Initial}" FontSize="38" FontWeight="Bold"
-                                                       Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource AccentDim}" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Margin="2,10,2,0"
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Margin="0,10,0,0"
                                                    Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Muted}"
-                                                   Margin="2,2,2,0" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Muted}"
+                                                   Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
-                                </Border>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -151,11 +165,9 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-        </ScrollViewer>
 
-        <!-- ПРАВАЯ КОЛОНКА -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+        <!-- Moves below the library when the logical viewport is narrow. -->
+            <StackPanel x:Name="Aside" Grid.Column="1">
                 <!-- Скин -->
                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
                         CornerRadius="12" Padding="12" Margin="0,0,0,12">
@@ -181,9 +193,9 @@
                             </StackPanel>
                         </Grid>
                         <TextBlock Text="NingMine" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
-                        <TextBlock x:Name="ServerAddress" Text="d2.linterna.cloud:4001" FontFamily="Consolas" FontSize="11"
+                        <TextBlock x:Name="ServerAddress" Text="d2.linterna.cloud:4001" FontFamily="Consolas" FontSize="12"
                                    Foreground="{DynamicResource Muted}" Margin="0,2,0,4"/>
-                        <TextBlock x:Name="StatusDetails" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="StatusDetails" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,10"/>
 
                         <DockPanel Margin="0,0,0,6">
                             <TextBlock Text="Онлайн" Foreground="{DynamicResource Muted}" FontSize="12"
@@ -218,7 +230,7 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"
                                                        FontSize="12" Foreground="{DynamicResource Text}"/>
-                                            <TextBlock Text="{Binding Author}" Foreground="{DynamicResource Accent}" FontSize="10" Margin="0,3,0,0"/>
+                                            <TextBlock Text="{Binding Author}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -227,6 +239,6 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-        </ScrollViewer>
     </Grid>
+    </ScrollViewer>
 </UserControl>

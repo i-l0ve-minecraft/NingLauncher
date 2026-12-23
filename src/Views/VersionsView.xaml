@@ -4,15 +4,14 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="InstanceTile" TargetType="Border">
-            <Setter Property="Width" Value="178"/>
-            <Setter Property="Height" Value="206"/>
+            <Setter Property="Width" Value="224"/>
+            <Setter Property="Height" Value="202"/>
             <Setter Property="Background" Value="{DynamicResource Card}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Padding" Value="0"/>
             <Setter Property="Margin" Value="0,0,12,12"/>
-            <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
@@ -28,12 +27,12 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,16">
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="Отдельные сборки: свои моды, миры и настройки"
-                           Foreground="{DynamicResource Muted}" FontSize="13"/>
+                           Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap"/>
             </StackPanel>
-            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+            <WrapPanel Margin="0,14,0,0">
                 <Button Style="{DynamicResource GhostButton}" Height="34" Padding="12,0" Margin="0,0,8,0"
                         Click="Import_Click" ToolTip="Импортировать сборку из файла .ningpack">
                     <StackPanel Orientation="Horizontal">
@@ -57,12 +56,12 @@
                                    VerticalAlignment="Center" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Button>
-            </StackPanel>
-        </Grid>
+            </WrapPanel>
+        </StackPanel>
 
         <Grid Grid.Row="1">
             <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock x:Name="EmptyText" TextAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="15"
+                <TextBlock x:Name="EmptyText" TextAlignment="Center" TextWrapping="Wrap" Margin="20" Foreground="{DynamicResource Muted}" FontSize="15"
                            Text="Пока нет ни одного инстанса.&#10;Создайте сборку — моды, миры и конфиги будут в её папке."/>
             </StackPanel>
 
@@ -75,57 +74,39 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource InstanceTile}" MouseDown="Instance_Click" ToolTip="{Binding Dir}">
+                            <Border Style="{StaticResource InstanceTile}">
                                 <Grid>
-                                    <StackPanel>
-                                        <Border Height="120" CornerRadius="8" Background="{DynamicResource Card2}">
-                                            <TextBlock Text="{Binding Initial}" FontSize="42" FontWeight="Bold"
-                                                       Foreground="{DynamicResource Muted}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Margin="2,10,2,0"
-                                                   Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Muted}"
-                                                   Margin="2,2,2,0" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding SizeText}" FontSize="10" Foreground="{DynamicResource Muted}"
-                                                   Margin="2,2,2,0" Opacity="0.8"
-                                                   Visibility="{Binding HasSize, Converter={StaticResource BoolToVis}}"/>
-                                    </StackPanel>
-
-                                    <!-- Действия появляются при наведении: не перекрывают иконку сборки
-                                         и не превращают плитку в панель кнопок. -->
-                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
-                                            BorderThickness="1" CornerRadius="9" Padding="3">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Opacity" Value="0"/>
-                                                <Setter Property="IsHitTestVisible" Value="False"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
-                                                        <Setter Property="Opacity" Value="1"/>
-                                                        <Setter Property="IsHitTestVisible" Value="True"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
+                                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="44"/></Grid.RowDefinitions>
+                                    <Button Style="{DynamicResource GhostButton}" BorderThickness="0" Height="Auto" Padding="16,12"
+                                            HorizontalContentAlignment="Stretch" Click="Instance_Click" ToolTip="{Binding Dir}"
+                                            AutomationProperties.Name="{Binding Name}">
                                         <StackPanel>
-                                            <Button Width="28" Height="28" Style="{DynamicResource IconButton}" Tag="{Binding}"
-                                                    Click="Clone_Click" ToolTip="Создать копию сборки" Background="Transparent"
-                                                    Margin="0,0,0,2">
-                                                <Path Data="M 5,5 L 5,2 L 14,2 L 14,11 L 11,11 M 2,5 L 11,5 L 11,14 L 2,14 Z"
-                                                      Stroke="{DynamicResource Text}" StrokeThickness="1.5"
-                                                      StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform"/>
+                                            <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource AccentDim}" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Initial}" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="0,12,0,0"
+                                                       Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Muted}"
+                                                       Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"
+                                                       Visibility="{Binding HasSize, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <!-- Sibling buttons: keyboard access, no parent mouse handler. -->
+                                    <Border Grid.Row="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="8,4">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Width="36" Height="34" Style="{DynamicResource IconButton}" Tag="{Binding}"
+                                                    Click="Clone_Click" ToolTip="Создать копию сборки" AutomationProperties.Name="Создать копию сборки">
+                                                <Path Data="{DynamicResource IconCopy}" Fill="{DynamicResource Text}" Width="14" Height="14" Stretch="Uniform"/>
                                             </Button>
-                                            <Button Width="28" Height="28" Style="{DynamicResource IconButton}" Tag="{Binding}"
-                                                    Click="Export_Click" ToolTip="Экспорт в .ningpack" Background="Transparent"
-                                                    Margin="0,0,0,2">
-                                                <Path Data="{DynamicResource IconExport}" Fill="{DynamicResource Text}" Width="14"
-                                                      Height="14" Stretch="Uniform"/>
+                                            <Button Width="36" Height="34" Style="{DynamicResource IconButton}" Tag="{Binding}" Margin="4,0"
+                                                    Click="Export_Click" ToolTip="Экспорт в .ningpack" AutomationProperties.Name="Экспорт сборки">
+                                                <Path Data="{DynamicResource IconExport}" Fill="{DynamicResource Text}" Width="14" Height="14" Stretch="Uniform"/>
                                             </Button>
-                                            <Button Width="28" Height="28" Style="{DynamicResource IconButton}" Tag="{Binding}"
-                                                    Click="DeleteInstance_Click" ToolTip="Удалить инстанс" Background="Transparent">
-                                                <Path Data="{DynamicResource IconTrash}" Fill="{DynamicResource Danger}" Width="13" Height="13" Stretch="Uniform"/>
+                                            <Button Width="36" Height="34" Style="{DynamicResource IconButton}" Tag="{Binding}"
+                                                    Click="DeleteInstance_Click" ToolTip="Удалить инстанс" AutomationProperties.Name="Удалить инстанс">
+                                                <Path Data="{DynamicResource IconTrash}" Fill="{DynamicResource Danger}" Width="14" Height="14" Stretch="Uniform"/>
                                             </Button>
                                         </StackPanel>
                                     </Border>

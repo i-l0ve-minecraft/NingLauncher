@@ -6,16 +6,16 @@
         Width="1280" Height="780" MinWidth="1000" MinHeight="640"
         WindowState="Maximized" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Bg}" FontFamily="Segoe UI" TextElement.Foreground="{DynamicResource Text}"
-        UseLayoutRounding="True" PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseDown="Window_PreviewMouseDown">
+        UseLayoutRounding="True" SizeChanged="Window_SizeChanged" PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseDown="Window_PreviewMouseDown">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="72"/>
+            <ColumnDefinition x:Name="NavColumn" Width="204"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Рейл с иконками -->
+        <!-- Навигация: подписи скрываются только в узком окне. -->
         <Border Grid.Column="0" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
-            <DockPanel LastChildFill="False">
+            <DockPanel LastChildFill="True" Margin="12,0">
                 <Image x:Name="Logo" DockPanel.Dock="Top" Source="Assets/app.png" Width="38" Height="38" Margin="0,16,0,18"
                        Cursor="Hand" MouseLeftButtonDown="Logo_Click"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -27,7 +27,7 @@
                 <RadioButton x:Name="NavSettings" DockPanel.Dock="Bottom" Style="{DynamicResource NavButton}"
                              GroupName="nav" Tag="{DynamicResource IconSettings}" ToolTip="Настройки" Checked="Nav_Checked"/>
 
-                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="NavPanel" Margin="0,2,0,8">
                         <RadioButton x:Name="NavHome" Style="{DynamicResource NavButton}" GroupName="nav" IsChecked="True"
                                      Tag="{DynamicResource IconHome}" ToolTip="Главная" Checked="Nav_Checked"/>
@@ -100,7 +100,7 @@
                                     <Image Source="{DynamicResource IconUser}" Width="18" Height="18" Margin="0,0,10,0" Opacity="0.7"
                                            RenderOptions.BitmapScalingMode="HighQuality"/>
                                     <ComboBox x:Name="AccountBox" Style="{DynamicResource NingCombo}" Width="240" Height="36"
-                                              SelectionChanged="AccountBox_Changed"/>
+                                              AutomationProperties.Name="Аккаунт" SelectionChanged="AccountBox_Changed"/>
                                 </StackPanel>
                                 <TextBlock x:Name="PageTitle" Text="Главная" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
                             </DockPanel>
@@ -137,7 +137,7 @@
                                 <Button x:Name="DetailsBtn" Style="{DynamicResource GhostButton}" Content="Подробнее" Height="30"
                                         Padding="10,0" FontSize="12" Margin="10,0,0,0" Visibility="Collapsed" Click="DetailsBtn_Click"/>
                                 <Button Style="{DynamicResource IconButton}" Width="28" Height="28" Margin="8,0,0,0" BorderThickness="0"
-                                        Click="CloseStatus_Click">
+                                        ToolTip="Закрыть уведомление" AutomationProperties.Name="Закрыть уведомление" Click="CloseStatus_Click">
                                     <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="1.8"
                                           Stretch="Uniform" Width="10" Height="10"/>
                                 </Button>

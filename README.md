@@ -16,6 +16,12 @@
   <img alt="C#" src="https://img.shields.io/badge/C%23-12-239120?logo=csharp&logoColor=white">
 </p>
 
+## UI-ревизия
+
+Изменения оформления и исправления без новых функций: [отчёт и проверка](docs/UI-REVIEW.md).
+Тесты кэша: `dotnet run --project tests/CacheRegression -c Release`.
+Статические проверки: `python tests/check_ui.py`.
+
 ## О проекте
 
 **NingLauncher** — настольный клиент для игры на сервере NingMine. Помимо запуска Minecraft он
@@ -75,7 +81,7 @@ pwsh -File tools\build-installer.ps1
 ### Обновления
 
 ```powershell
-pwsh -File tools\make-update.ps1 -Version 3.4.2 -Notes "Что нового"
+pwsh -File tools\make-update.ps1 -Version 3.4.3 -Notes "Что нового"
 ```
 
 Скрипт готовит архив лаунчера и `version.json` в `dist\updates\`. Пример манифеста —

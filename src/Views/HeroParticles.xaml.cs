@@ -20,6 +20,8 @@ public partial class HeroParticles : UserControl
     private sealed class Particle
     {
         public required Shape Shape { get; init; }
+        public required TranslateTransform Position { get; init; }
+        public RotateTransform? Rotation { get; init; }
         public double X;
         public double Y;
         public double Speed;
@@ -59,22 +61,21 @@ public partial class HeroParticles : UserControl
         Loaded += (_, _) => Rebuild();
         Unloaded += (_, _) => _timer.Stop();
         SizeChanged += (_, _) => Rebuild();
+        IsVisibleChanged += (_, _) => UpdateTimer();
     }
 
     private void Rebuild()
     {
         _timer.Stop();
         _particles.Clear();
+        if (Stage == null) return;
         Stage.Children.Clear();
 
         _mode = (Mode ?? "none").Trim().ToLowerInvariant();
         if (_mode == "none" || ActualWidth < 40 || ActualHeight < 40)
         {
-            Visibility = Visibility.Collapsed;
             return;
         }
-
-        Visibility = Visibility.Visible;
 
         int count = _mode switch
         {
@@ -88,7 +89,13 @@ public partial class HeroParticles : UserControl
 
         for (int i = 0; i < count; i++) Spawn(initial: true);
 
-        _timer.Start();
+        UpdateTimer();
+    }
+
+    private void UpdateTimer()
+    {
+        if (IsLoaded && IsVisible && _particles.Count > 0) _timer.Start();
+        else _timer.Stop();
     }
 
     private void Spawn(bool initial)
@@ -166,6 +173,12 @@ public partial class HeroParticles : UserControl
             }
         }
 
+        var rotation = shape.RenderTransform as RotateTransform;
+        var position = new TranslateTransform();
+        var transforms = new TransformGroup();
+        if (rotation != null) transforms.Children.Add(rotation);
+        transforms.Children.Add(position);
+        shape.RenderTransform = transforms;
         Stage.Children.Add(shape);
 
         double y = rising ? (initial ? _random.NextDouble() * h : h + 20)
@@ -174,6 +187,8 @@ public partial class HeroParticles : UserControl
         var p = new Particle
         {
             Shape = shape,
+            Position = position,
+            Rotation = rotation,
             X = _random.NextDouble() * w,
             Y = y,
             Speed = _random.NextDouble() * 1.4 + 0.5,
@@ -184,8 +199,8 @@ public partial class HeroParticles : UserControl
         };
 
         _particles.Add(p);
-        Canvas.SetLeft(shape, p.X);
-        Canvas.SetTop(shape, p.Y);
+        position.X = p.X;
+        position.Y = p.Y;
     }
 
     private void Step()
@@ -207,11 +222,11 @@ public partial class HeroParticles : UserControl
             if (p.Rising && p.Y < -30) p.Y = h + 20;
             if (!p.Rising && p.Y > h + 30) p.Y = -20;
 
-            if (p.Shape.RenderTransform is RotateTransform rotate)
+            if (p.Rotation is { } rotate)
                 rotate.Angle += p.Size * 0.35;
 
-            Canvas.SetLeft(p.Shape, p.X);
-            Canvas.SetTop(p.Shape, p.Y);
+            p.Position.X = p.X;
+            p.Position.Y = p.Y;
         }
     }
 }
