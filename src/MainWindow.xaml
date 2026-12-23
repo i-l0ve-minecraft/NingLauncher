@@ -16,12 +16,23 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Навигация: подписи скрываются только в узком окне. -->
-            <Border Grid.Column="0" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+            <!-- Rail paint starts below the shared header, so it cannot hide the header's left end. -->
+            <Border x:Name="NavigationRailBackdrop" Grid.Column="0" Panel.ZIndex="0" Margin="0,65,0,0"
+                    Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsHitTestVisible="False"/>
+            <!-- Header paint spans the window, below navigation and account controls. -->
+            <Border x:Name="HeaderBand" Grid.ColumnSpan="2" Panel.ZIndex="0" Height="65"
+                    VerticalAlignment="Top" Background="{DynamicResource Bg}" Opacity="0.92"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
+
+            <!-- Навигация: вручную скрывается логотипом, на узком окне — компактная. -->
+            <Border x:Name="NavigationRail" Grid.Column="0" Panel.ZIndex="10" Background="Transparent">
                 <DockPanel LastChildFill="True" Margin="12,0">
-                    <Image x:Name="Logo" DockPanel.Dock="Top" Source="Assets/app.png" Width="38" Height="38" Margin="0,16,0,18"
-                           Cursor="Hand" MouseLeftButtonDown="Logo_Click"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Button x:Name="NavigationLogoButton" DockPanel.Dock="Top" Style="{DynamicResource GhostButton}" Height="48" Margin="0,8,0,8"
+                            BorderThickness="0" Click="Logo_Click" ToolTip="Скрыть боковое меню"
+                            AutomationProperties.Name="Скрыть боковое меню">
+                        <Image x:Name="Logo" Source="Assets/app.png" Width="38" Height="38"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Button>
 
                     <TextBlock x:Name="VersionLabel" DockPanel.Dock="Bottom" Text="NingLauncher"
                                Foreground="{DynamicResource Muted}" FontSize="10" HorizontalAlignment="Center"
@@ -48,6 +59,8 @@
                                          Tag="{DynamicResource IconCosmetics}" ToolTip="Косметика" Checked="Nav_Checked"/>
                             <RadioButton x:Name="NavSkins" Style="{DynamicResource NavButton}" GroupName="nav"
                                          Tag="{DynamicResource IconSkins}" ToolTip="Скины" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavAchievements" Style="{DynamicResource NavButton}" GroupName="nav"
+                                         Tag="{DynamicResource IconAchievements}" ToolTip="Достижения" Checked="Nav_Checked"/>
                             <RadioButton x:Name="NavAccount" Style="{DynamicResource NavButton}" GroupName="nav"
                                          Tag="{DynamicResource IconUser}" ToolTip="Аккаунт" Checked="Nav_Checked"/>
                             <RadioButton x:Name="NavAdmin" Style="{DynamicResource NavButton}" GroupName="nav"
@@ -72,7 +85,7 @@
             </Grid>
 
             <!-- Основная часть -->
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="1" Panel.ZIndex="1">
                 <!-- Масштаб интерфейса: содержимое живёт в логическом размере viewport/scale
                      и растягивается LayoutTransform, поэтому ничего не обрезается. -->
                 <ScrollViewer x:Name="UiViewport" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
@@ -84,14 +97,12 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <!-- Верхняя панель -->
-                        <Border Grid.Row="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="24,0">
+                        <Border Grid.Row="0" Padding="24,0">
                             <Grid>
-                                <!-- Арт фона виден под шапкой, но текст остаётся читаемым -->
-                                <Rectangle Fill="{DynamicResource Bg}" Opacity="0.88"/>
+
 
                                 <!-- Гирлянда висит под шапкой, текст и аккаунт остаются читаемыми -->
                                 <views:GarlandOverlay x:Name="Garland" VerticalAlignment="Bottom" Height="24"
@@ -104,6 +115,9 @@
                                         <ComboBox x:Name="AccountBox" Style="{DynamicResource NingCombo}" Width="240" Height="36"
                                                   AutomationProperties.Name="Аккаунт" SelectionChanged="AccountBox_Changed"/>
                                     </StackPanel>
+                                    <Button x:Name="RestoreNavigation" DockPanel.Dock="Left" Visibility="Collapsed"
+                                            Style="{DynamicResource GhostButton}" Content="☰" Width="38" Height="36" Margin="0,0,12,0"
+                                            ToolTip="Показать боковое меню" AutomationProperties.Name="Показать боковое меню" Click="Logo_Click"/>
                                     <TextBlock x:Name="PageTitle" Text="Главная" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </Grid>
@@ -117,45 +131,10 @@
                             <controls:TransitionHost x:Name="PageHost" Margin="{DynamicResource UiPageMargin}"/>
                         </Grid>
 
-                        <!-- Нижняя панель уведомлений -->
-                        <Border helpers:Motion.Entrance="Notice" x:Name="BottomBar" Grid.Row="2" Background="{DynamicResource Card}" CornerRadius="10" Height="48"
-                                Margin="24,8,24,16" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="1">
-                            <Grid Margin="16,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
 
-                                <Ellipse x:Name="StatusIcon" Width="9" Height="9" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                <TextBlock x:Name="StatusLine" Grid.Column="1" Foreground="{DynamicResource Text}" FontSize="13"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
-                                <ProgressBar x:Name="Progress" Grid.Column="2" Width="180" Height="6" Minimum="0" Maximum="1"
-                                             Foreground="{DynamicResource Accent}" Background="{DynamicResource Card2}" BorderThickness="0"
-                                             VerticalAlignment="Center" Margin="10,0" Visibility="Collapsed"/>
-
-                                <StackPanel Grid.Column="3" Orientation="Horizontal">
-                                    <Button x:Name="DetailsBtn" Style="{DynamicResource GhostButton}" Content="Подробнее" Height="30"
-                                            Padding="10,0" FontSize="12" Margin="10,0,0,0" Visibility="Collapsed" Click="DetailsBtn_Click"/>
-                                    <Button Style="{DynamicResource IconButton}" Width="28" Height="28" Margin="8,0,0,0" BorderThickness="0"
-                                            ToolTip="Закрыть уведомление" AutomationProperties.Name="Закрыть уведомление" Click="CloseStatus_Click">
-                                        <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="1.8"
-                                              Stretch="Uniform" Width="10" Height="10"/>
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
                     </Grid>
                 </ScrollViewer>
             </Grid>
-
-            <!-- Зимнее оформление: снег поверх всего окна (мышь не перехватывает) -->
-            <views:SnowOverlay x:Name="Snow" Grid.ColumnSpan="2" Panel.ZIndex="50" Visibility="Collapsed"/>
-
-            <!-- Сугробы у нижней кромки окна -->
-            <views:SnowbanksOverlay x:Name="Snowbanks" Grid.ColumnSpan="2" Panel.ZIndex="51" Height="64"
-                                    VerticalAlignment="Bottom" Visibility="Collapsed"/>
 
             <!-- Пасхалка Konami: вращающаяся радужная пелена поверх интерфейса -->
             <Grid x:Name="Disco" Grid.ColumnSpan="2" Panel.ZIndex="60" Visibility="Collapsed"
@@ -185,6 +164,39 @@
             </Grid>
 
         </Grid>
+
+        <Border x:Name="BottomBar" Panel.ZIndex="90" Background="{DynamicResource Card}" CornerRadius="18"
+                Width="420" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="20"
+                Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="16"
+                AutomationProperties.LiveSetting="Polite">
+            <Border.LayoutTransform><ScaleTransform x:Name="ToastZoom"/></Border.LayoutTransform>
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Ellipse x:Name="StatusIcon" Width="9" Height="9" Fill="{DynamicResource Accent}" VerticalAlignment="Top" Margin="0,7,12,0"/>
+                <TextBlock x:Name="StatusLine" Grid.Column="1" Foreground="{DynamicResource Text}" FontSize="13"
+                           TextWrapping="Wrap" MaxHeight="180" TextTrimming="CharacterEllipsis"/>
+                <Button Grid.Column="2" Style="{DynamicResource IconButton}" Width="28" Height="28" Margin="8,-4,-4,0"
+                        VerticalAlignment="Top" BorderThickness="0" ToolTip="Закрыть уведомление"
+                        AutomationProperties.Name="Закрыть уведомление" Click="CloseStatus_Click">
+                    <Path Data="M6,6 L18,18 M18,6 L6,18" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" Stretch="Uniform" Width="10" Height="10"/>
+                </Button>
+                <ProgressBar x:Name="Progress" Grid.Row="1" Grid.ColumnSpan="3" Height="6" Minimum="0" Maximum="1"
+                             Foreground="{DynamicResource Accent}" Background="{DynamicResource Card2}" BorderThickness="0" Margin="0,12,0,0" Visibility="Collapsed"/>
+                <Button x:Name="DetailsBtn" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource GhostButton}"
+                        Content="Подробнее" Height="30" Padding="10,0" FontSize="12" Margin="0,12,0,0" HorizontalAlignment="Right"
+                        Visibility="Collapsed" Click="DetailsBtn_Click"/>
+            </Grid>
+        </Border>
+
+            <!-- Зимнее оформление: снег поверх всего окна (мышь не перехватывает) -->
+            <views:SnowOverlay x:Name="Snow" Panel.ZIndex="120" Visibility="Collapsed"/>
+
+            <!-- Сугробы у нижней кромки окна -->
+            <views:SnowbanksOverlay x:Name="Snowbanks" Panel.ZIndex="121" Height="64"
+                                    VerticalAlignment="Bottom" Visibility="Collapsed"/>
+
+        <views:HeroParticles x:Name="ForegroundParticles" Panel.ZIndex="130" IsHitTestVisible="False"/>
 
         <!-- Слой для модальных окон (перекрывает всё) -->
         <Grid x:Name="ModalOverlay" Background="{DynamicResource Scrim}" Visibility="Collapsed" Panel.ZIndex="99"

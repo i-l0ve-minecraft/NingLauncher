@@ -2,10 +2,13 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:helpers="clr-namespace:NingLauncher.Helpers">
-    <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
-
-            <!-- ВНЕШНИЙ ВИД -->
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TabControl x:Name="SettingsTabs">
+            <TabItem Header="Оформление">
+                <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <!-- ВНЕШНИЙ ВИД -->
             <Border Background="{DynamicResource Card}" CornerRadius="18" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Внешний вид" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
@@ -118,7 +121,7 @@
                               Foreground="{DynamicResource Text}" Margin="0,8,0,8" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
                     <CheckBox x:Name="ToggleThemeParticles" Content="Частицы темы — лепестки, листья, светлячки и другие"
                               Foreground="{DynamicResource Text}" Margin="0,0,0,8" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
-                    <TextBlock Text="Действуют на фон окна и баннер главной. Движение приостанавливается в неактивном окне и отключается вместе с анимациями Windows."
+                    <TextBlock Text="Обои движутся на фоне и в баннере. Частицы видны поверх интерфейса и не мешают нажатиям. Движение приостанавливается в неактивном окне и отключается вместе с анимациями Windows."
                                Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
                     <CheckBox x:Name="Toggle3D" Content="Включить 3D-эффекты карточек" Foreground="{DynamicResource Text}" Margin="0,0,0,8" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
@@ -134,8 +137,13 @@
                     <TextBlock x:Name="SeasonHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>
-
-            <!-- СКИН НА ГЛАВНОЙ -->
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Персонаж">
+                <ScrollViewer x:Name="CharacterScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <!-- СКИН НА ГЛАВНОЙ -->
             <Border Background="{DynamicResource Card}" CornerRadius="18" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Скин на главной" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
@@ -168,8 +176,13 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
-
-            <!-- ЗВУК -->
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Звук">
+                <ScrollViewer x:Name="SoundScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <!-- ЗВУК -->
             <Border Background="{DynamicResource Card}" CornerRadius="18" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Звук" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
@@ -184,8 +197,13 @@
                     <CheckBox x:Name="ToggleLaunchSound" Content="Звук запуска лаунчера" Foreground="{DynamicResource Text}" Checked="Settings_Changed" Unchecked="Settings_Changed"/>
                 </StackPanel>
             </Border>
-
-            <!-- ИГРА -->
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Игра">
+                <ScrollViewer x:Name="GameScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <!-- ИГРА -->
             <Border Background="{DynamicResource Card}" CornerRadius="18" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Игра" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
@@ -213,8 +231,13 @@
                     <TextBox x:Name="JvmArgsBox" Style="{DynamicResource NingTextBox}" Height="60" TextWrapping="Wrap" AcceptsReturn="True" LostFocus="Settings_Changed"/>
                 </StackPanel>
             </Border>
-
-            <!-- ДРУГОЕ -->
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Другое">
+                <ScrollViewer x:Name="OtherScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <!-- ДРУГОЕ -->
             <Border Background="{DynamicResource Card}" CornerRadius="18" Padding="24">
                 <StackPanel>
                     <TextBlock Text="Другое" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
@@ -230,11 +253,13 @@
                     <CheckBox x:Name="ToggleEasterEgg" Content="Не включай" Foreground="{DynamicResource Danger}" FontWeight="Bold" Margin="0,16,0,0" Checked="EasterEgg_Changed" Unchecked="EasterEgg_Changed"/>
                 </StackPanel>
             </Border>
-
-            <!-- Сброс -->
-            <Button Style="{DynamicResource PrimaryButton}" Content="Сохранить настройки" Height="44" Width="200" HorizontalAlignment="Right" Margin="0,16,0,0" Click="Save_Click"/>
-
-            <!-- О лаунчере -->
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="О лаунчере">
+                <ScrollViewer x:Name="AboutScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,10,0" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <!-- О лаунчере -->
             <Border Background="{DynamicResource Card}" CornerRadius="18" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="О лаунчере" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
@@ -243,6 +268,11 @@
                     <TextBlock x:Name="UpdateStatusText" Foreground="{DynamicResource Accent}" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
-        </StackPanel>
-    </ScrollViewer>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <Button Grid.Row="1" Style="{DynamicResource PrimaryButton}" Content="Сохранить настройки" Height="44" Width="200"
+                HorizontalAlignment="Right" Margin="0,12,0,0" Click="Save_Click"/>
+    </Grid>
 </UserControl>

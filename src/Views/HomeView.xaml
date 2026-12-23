@@ -18,7 +18,7 @@
         <!-- ЛЕВАЯ КОЛОНКА: большая картинка темы, запуск и библиотека -->
         <StackPanel x:Name="MainColumn" Grid.Column="0" Margin="0,0,20,0">
                 <Border Margin="0,0,0,14">
-                    <TextBlock x:Name="StatusLabel" Text="Fabric и NeoForge, моды и сервер NingMine — в один клик"
+                    <TextBlock x:Name="StatusLabel" Text=""
                                Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap"/>
                 </Border>
 
@@ -44,7 +44,7 @@
                             <TextBlock x:Name="HeroTitle" Text="NingMine" FontSize="32" FontWeight="Bold"
                                        Foreground="{DynamicResource OnImageStrong}" Margin="0,4,0,0"
                                        TextTrimming="CharacterEllipsis"/>
-                            <TextBlock x:Name="HeroMeta" Text="Fabric и NeoForge, моды и сервер — в один клик"
+                            <TextBlock x:Name="HeroMeta" Text="Выберите или создайте сборку — и можно играть"
                                        FontSize="13" Foreground="{DynamicResource OnImage}" Margin="0,6,0,0"
                                        TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
@@ -105,7 +105,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Width="214" Height="126" Style="{DynamicResource GhostButton}" Background="{DynamicResource Card}"
+                                <Button Width="214" Height="126" Style="{DynamicResource LibraryTileButton}" Background="{DynamicResource Card}"
                                         Padding="14" Margin="0,0,12,12" HorizontalContentAlignment="Stretch"
                                         Click="InstanceTile_Click" Tag="{Binding}" ToolTip="{Binding Dir}" AutomationProperties.Name="{Binding Name}">
                                     <StackPanel>

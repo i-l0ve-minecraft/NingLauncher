@@ -1,9 +1,10 @@
 # NingLauncher — плавные переходы
 
-Ревизия плавных переходов включена в релиз **3.4.4** и подготовлена поверх UI-ревизии. Основа — `NingLauncher-source.zip` с SHA-256
+Это отдельная неофициальная ревизия **3.4.2**, подготовленная поверх ранее выданной
+UI-ревизии. Основа — `NingLauncher-source.zip` с SHA-256
 `7eacf99cf8d5cd5aab866075b434be49786cb070f4783de110d9a3f2ea1ad0d7`.
 Исходный публичный commit проекта: `c5e862a04b7079aa4aa816e7292629bd134569c3`.
-Изменения включены в публичный GitHub-репозиторий и канал обновлений.
+Ничего не опубликовано в GitHub или каналах обновления.
 
 ## Визуальные изменения
 
@@ -115,7 +116,7 @@ dotnet build src\NingLauncher.csproj -c Release
 dotnet publish src\NingLauncher.csproj -c Release -r win-x64 --self-contained false -o release\win-x64
 ```
 
-Версия приложения — 3.4.4; это не self-contained сборка и не установщик.
+Версия приложения остаётся 3.4.2; это не self-contained сборка и не установщик.
 Нужен **.NET Desktop Runtime 8 x64**; для Microsoft-входа может потребоваться
 WebView2 Runtime. Бинарник не подписан. Не отключайте защиту Windows ради запуска.
 

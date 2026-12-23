@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:helpers="clr-namespace:NingLauncher.Helpers"
              xmlns:controls="clr-namespace:NingLauncher.Controls"
+             xmlns:views="clr-namespace:NingLauncher.Views"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
@@ -27,6 +28,7 @@
             <Thickness x:Key="UiPageMargin">24,18,24,8</Thickness>
 
             <Visibility x:Key="NavLabelVisibility">Visible</Visibility>
+            <sys:String x:Key="ForegroundParticleMode">none</sys:String>
             <!-- Keyboard-only adorner: does not shift content or rely on hover. -->
             <Style x:Key="KeyboardFocus">
                 <Setter Property="Control.Template">
@@ -54,6 +56,10 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+            </Style>
+
+            <Style TargetType="ScrollViewer">
+                <Setter Property="helpers:SmoothScroll.Enabled" Value="True"/>
             </Style>
 
             <!-- КНОПКИ -->
@@ -88,6 +94,46 @@
                                     <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Stable button hit box; the painted surface alone lifts. -->
+            <Style x:Key="LibraryTileButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Background" Value="{DynamicResource Card}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Background="Transparent" helpers:HoverLift.Enabled="True">
+                                <Border x:Name="Tile" Background="{TemplateBinding Background}" CornerRadius="20"
+                                        BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource Card2}"/>
+                                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.88"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Tile" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- No second hover animation inside an already animated instance tile. -->
+            <Style x:Key="TileOpenButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                            </Border>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -281,12 +327,16 @@
                                                   TextElement.Foreground="{TemplateBinding Foreground}" Margin="12,0,32,0"
                                                   VerticalAlignment="Center" HorizontalAlignment="Left"/>
                                 <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                    <Grid>
                                     <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320" Margin="0,4,0,8"
                                             Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8">
                                         <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,4">
                                             <ItemsPresenter/>
                                         </ScrollViewer>
                                     </Border>
+                                        <!-- Popup is a separate HWND: its own non-interactive foreground field. -->
+                                        <views:HeroParticles Mode="{DynamicResource ForegroundParticleMode}" Panel.ZIndex="10" IsHitTestVisible="False" Margin="0,4,0,8"/>
+                                    </Grid>
                                 </Popup>
                             </Grid>
                         </ControlTemplate>

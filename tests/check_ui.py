@@ -49,6 +49,6 @@ assert 'new AmbientClock(this' in particles
 home = (root / 'Views/HomeView.xaml.cs').read_text()
 assert 'UpdateHero();' in home.split('private void InstanceBox_Changed', 1)[1].split('private void Home_SizeChanged', 1)[0]
 icons = ET.parse(root / 'Themes/Icons.xaml')
-assert len([el for el in icons.findall('w:DrawingImage', ns) if el.get(key, '').startswith('Icon')]) == 11
-print('PASS selection refresh, particle layout guards and 11 vector navigation icons')
+assert len([el for el in icons.findall('w:DrawingImage', ns) if el.get(key, '').startswith('Icon')]) == 12
+print('PASS selection refresh, particle layout guards and 12 vector navigation icons')
 print('Static UI checks passed. Windows layout/rendering is not exercised.')

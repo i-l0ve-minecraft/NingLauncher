@@ -12,7 +12,7 @@ def check(name,condition):
 main=read('MainWindow.xaml.cs'); home=read('Views/HomeView.xaml.cs'); settings=read('Views/SettingsView.xaml.cs')
 check('one shared wallpaper control in main and hero', 'controls:AnimatedWallpaper' in read('MainWindow.xaml') and 'controls:AnimatedWallpaper' in read('Views/HomeView.xaml'))
 check('no duplicate hero field', 'views:HeroParticles' not in read('Views/HomeView.xaml'))
-check('same selection rule in main and hero', 'AmbientPolicy.Resolve(' in main and 'AmbientPolicy.Resolve(' in home)
+check('single foreground field, no duplicates behind content', 'AmbientPolicy.Resolve(' in main and 'ForegroundParticles.Mode = ambient.Particles;' in main and 'BackdropImage.ParticleMode = "none"' in main and 'HeroImage.ParticleMode = "none"' in home)
 for name,control in [('AnimateWallpaper','ToggleWallpaperMotion'),('ThemeParticles','ToggleThemeParticles')]:
  check(name+' persisted and wired', f'public bool {name} {{ get; set; }} = true;' in read('Config.cs') and f'{control}.IsChecked = _cfg.{name};' in settings and f'_cfg.{name} = {control}.IsChecked == true;' in settings)
 clock=read('Helpers/AmbientClock.cs')

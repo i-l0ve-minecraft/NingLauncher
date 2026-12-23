@@ -358,9 +358,7 @@ public partial class HomeView : UserControl
 
     public void ConfigureAmbient(ThemeInfo theme)
     {
-        var seasonOverride = Environment.GetEnvironmentVariable("NINGLAUNCHER_SEASON");
-        var season = string.IsNullOrWhiteSpace(seasonOverride) ? _cfg.SeasonalTheme : seasonOverride;
-        HeroImage.ParticleMode = Helpers.AmbientPolicy.Resolve(theme.Ambient, _cfg.ThemeParticles, season, DateTime.Now).Particles;
+        HeroImage.ParticleMode = "none"; // One foreground field covers the entire window.
         HeroImage.Animate = _cfg.AnimateWallpaper && theme.Id != "Terminal";
     }
 

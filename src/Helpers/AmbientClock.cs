@@ -36,7 +36,7 @@ internal sealed class AmbientClock
     {
         if (_attached) return;
         _attached = true;
-        _window = Window.GetWindow(_owner);
+        _window = Window.GetWindow(_owner) ?? Application.Current?.MainWindow; // Popup visuals live in another presentation source.
         if (_window != null)
         {
             _window.Activated += WindowChanged;

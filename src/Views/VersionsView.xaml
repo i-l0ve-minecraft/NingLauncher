@@ -5,19 +5,16 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="InstanceTile" TargetType="Border">
-            <Setter Property="Width" Value="224"/>
-            <Setter Property="Height" Value="202"/>
             <Setter Property="Background" Value="{DynamicResource Card}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="CornerRadius" Value="20"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="Margin" Value="0,0,12,12"/>
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True">
                     <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-                    <Setter Property="Background" Value="{DynamicResource Hover}"/>
-                </Trigger>
+                    <Setter Property="Background" Value="{DynamicResource Card2}"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
@@ -73,13 +70,19 @@
                             <WrapPanel/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="helpers:Motion.Entrance" Value="Card"/>
+                            <Setter Property="helpers:Motion.StaggerIndex" Value="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource Self}}"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource InstanceTile}" helpers:Motion.Entrance="Card"
-                                    helpers:Motion.StaggerIndex="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
+                            <Grid Width="224" Height="202" Margin="0,4,12,12" Background="Transparent" helpers:HoverLift.Enabled="True">
+                            <Border Style="{StaticResource InstanceTile}">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="44"/></Grid.RowDefinitions>
-                                    <Button Style="{DynamicResource GhostButton}" BorderThickness="0" Height="Auto" Padding="16,12"
+                                    <Button Style="{DynamicResource TileOpenButton}" BorderThickness="0" Height="Auto" Padding="16,12"
                                             HorizontalContentAlignment="Stretch" Click="Instance_Click" ToolTip="{Binding Dir}"
                                             AutomationProperties.Name="{Binding Name}">
                                         <StackPanel>
@@ -114,6 +117,7 @@
                                     </Border>
                                 </Grid>
                             </Border>
+                            </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private readonly CosmeticsView _cosmeticsView;
     private readonly SkinsView _skinsView;
     private readonly SettingsView _settingsView;
+    private readonly AchievementsView _achievementsView;
     private readonly AdminView _adminView;
 
     private InstanceView? _instanceView;
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
     private bool _handlingUnauthorized;
 
     private bool _loading = true;
+    private bool _navigationHidden;
     private bool _busy;
     private readonly DispatcherTimer _hideStatusTimer;
 
@@ -107,7 +109,7 @@ public partial class MainWindow : Window
         ApplySeasonalTheme();
 
         _hideStatusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
-        _hideStatusTimer.Tick += (_, _) => { BottomBar.Visibility = Visibility.Collapsed; _hideStatusTimer.Stop(); };
+        _hideStatusTimer.Tick += (_, _) => HideStatus();
 
         foreach (var a in _cfg.Accounts) _accounts.Add(a);
         foreach (var p in _cfg.Instances) _instances.Add(p);
@@ -126,6 +128,8 @@ public partial class MainWindow : Window
         _cosmeticsView = new CosmeticsView(_api);
         _skinsView = new SkinsView(_api, _auth, _cfg);
         _settingsView = new SettingsView(_cfg);
+        _achievementsView = new AchievementsView(_auth);
+        _achievementsView.LoginRequested += () => NavAccount.IsChecked = true;
         _homeView.PlayRequested += OnPlayRequested;
         _homeView.InstanceOpenRequested += OpenInstance;
         _homeView.AddInstanceRequested += AddInstance_Click;
@@ -364,7 +368,9 @@ public partial class MainWindow : Window
         var theme = ThemeCatalog.Get(_cfg.Theme);
         var ambient = AmbientPolicy.Resolve(theme.Ambient, _cfg.ThemeParticles, setting, DateTime.Now);
         var mode = ambient.Season;
-        BackdropImage.ParticleMode = ambient.Particles;
+        BackdropImage.ParticleMode = "none";
+        ForegroundParticles.Mode = ambient.Particles;
+        Application.Current.Resources["ForegroundParticleMode"] = ambient.Particles;
         BackdropImage.Animate = _cfg.AnimateWallpaper && theme.Id != "Terminal";
         _homeView?.ConfigureAmbient(theme);
         // Hide winter decoration while inactive; SnowOverlay stops its clock when hidden.
@@ -486,6 +492,7 @@ public partial class MainWindow : Window
         ModalContent.Content = content;
         ModalOverlay.Visibility = Visibility.Visible;
         ShellLayer.IsEnabled = false;
+        BottomBar.IsEnabled = false;
         Motion.SetModalBackdrop(ShellLayer, true);
         _modalFocusOperation = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
         {
@@ -503,6 +510,7 @@ public partial class MainWindow : Window
         ModalContent.Content = null;
         Motion.SetModalBackdrop(ShellLayer, false);
         ShellLayer.IsEnabled = true;
+        BottomBar.IsEnabled = true;
         if (_modalReturnFocus is UIElement { IsVisible: true, IsEnabled: true } target) target.Focus();
         _modalReturnFocus = null;
     }
@@ -546,8 +554,10 @@ public partial class MainWindow : Window
     // --- Пасхалки ---
 
     /// <summary>Пасхалка: семь кликов по логотипу — он подпрыгивает, а версия «стареет».</summary>
-    private void Logo_Click(object sender, MouseButtonEventArgs e)
+    private void Logo_Click(object sender, RoutedEventArgs e)
     {
+        _navigationHidden = !_navigationHidden;
+        UpdateNavigation();
         if (!EasterEggs.Enabled) return;
 
         _logoClicks++;
@@ -747,7 +757,9 @@ public partial class MainWindow : Window
         Dispatcher.Invoke(() =>
         {
             _hideStatusTimer.Stop();
-            BottomBar.Visibility = Visibility.Visible;
+            NoticeMotion.Show(BottomBar);
+            Progress.Visibility = Visibility.Collapsed;
+            DetailsBtn.Tag = null;
             StatusLine.Text = text;
             TextHelper.ApplyReverseIfNeeded(StatusLine);
 
@@ -771,13 +783,19 @@ public partial class MainWindow : Window
         if (sender is Button btn && btn.Tag is string details)
             await InfoAsync("Детали ошибки", details);
     }
-    private void CloseStatus_Click(object sender, RoutedEventArgs e) { _hideStatusTimer.Stop(); BottomBar.Visibility = Visibility.Collapsed; }
+    private void CloseStatus_Click(object sender, RoutedEventArgs e) => HideStatus();
+
+    private void HideStatus()
+    {
+        _hideStatusTimer.Stop();
+        NoticeMotion.Hide(BottomBar);
+    }
 
     public void SetProgress(double v)
     {
         Dispatcher.Invoke(() =>
         {
-            if (v > 0 && v < 1) { Progress.Visibility = Visibility.Visible; Progress.Value = v; if (BottomBar.Visibility == Visibility.Collapsed) BottomBar.Visibility = Visibility.Visible; }
+            if (v > 0 && v < 1) { _hideStatusTimer.Stop(); Progress.Visibility = Visibility.Visible; Progress.Value = v; NoticeMotion.Show(BottomBar); }
             else Progress.Visibility = Visibility.Collapsed;
         });
     }
@@ -818,6 +836,7 @@ public partial class MainWindow : Window
         else if (NavChat.IsChecked == true) { PageHost.Content = _chatView; PageTitle.Text = "Чат"; }
         else if (NavCosmetics.IsChecked == true) { PageHost.Content = _cosmeticsView; PageTitle.Text = "Косметика"; }
         else if (NavSkins.IsChecked == true) { PageHost.Content = _skinsView; PageTitle.Text = "Скины"; }
+        else if (NavAchievements.IsChecked == true) { PageHost.Content = _achievementsView; PageTitle.Text = "Достижения"; }
         else if (NavAdmin.IsChecked == true) { PageHost.Content = _adminView; PageTitle.Text = "Админ-панель"; }
         else if (NavSettings.IsChecked == true) { PageHost.Content = _settingsView; PageTitle.Text = "Настройки"; }
 
@@ -1326,6 +1345,10 @@ public partial class MainWindow : Window
         double scale = Math.Clamp(_cfg.UiScale, 80, 125) / 100.0;
         UiZoom.ScaleX = scale;
         UiZoom.ScaleY = scale;
+        ToastZoom.ScaleX = ToastZoom.ScaleY = scale;
+        HeaderBand.Height = 64 * scale + 1;
+        NavigationRailBackdrop.Margin = new Thickness(0, HeaderBand.Height, 0, 0);
+        NavigationLogoButton.Height = 64 * scale - 16;
         ApplyRootSize();
 
         bool compact = string.Equals(_cfg.Density, "compact", StringComparison.OrdinalIgnoreCase);
@@ -1341,11 +1364,15 @@ public partial class MainWindow : Window
     /// Логический размер содержимого = viewport / масштаб: LayoutTransform растягивает его
     /// обратно до окна, поэтому при 110 % ничего не обрезается, а страницы скроллятся внутри.
     /// </summary>
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateNavigation();
+
+    private void UpdateNavigation()
     {
-        if (NavColumn == null) return;
+        if (NavColumn == null || NavigationRail == null || RestoreNavigation == null) return;
         bool expanded = ActualWidth >= 1180;
-        NavColumn.Width = new GridLength(expanded ? 204 : 72);
+        NavColumn.Width = new GridLength(_navigationHidden ? 0 : expanded ? 204 : 72);
+        NavigationRail.Visibility = _navigationHidden ? Visibility.Collapsed : Visibility.Visible;
+        RestoreNavigation.Visibility = _navigationHidden ? Visibility.Visible : Visibility.Collapsed;
         Resources["NavLabelVisibility"] = expanded ? Visibility.Visible : Visibility.Collapsed;
     }
 

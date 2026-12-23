@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using CmlLib.Core.Auth;
 
@@ -24,7 +23,6 @@ public interface ISkinProvider
 public sealed class OfficialSkinProvider : ISkinProvider
 {
     private const string ProfileUrl = "https://api.minecraftservices.com/minecraft/profile";
-    private const string SkinsUrl = "https://api.minecraftservices.com/minecraft/profile/skins";
 
     private static readonly HttpClient Http = CreateClient();
 
@@ -91,42 +89,27 @@ public sealed class OfficialSkinProvider : ISkinProvider
         if (!CanApply(account))
             throw new InvalidOperationException("Скин можно применить только к аккаунту Microsoft.");
 
+        if (!SkinUploadRequest.HasSkinPngHeader(png) || !SkinLibrary.IsValidSkin(png))
+            throw new InvalidOperationException("Нужен PNG-скин размером 64×64 или 64×32.");
+        ct.ThrowIfCancellationRequested();
         var session = await RequireSessionAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        if (!string.Equals(account.Uuid.Replace("-", ""), session.UUID?.Replace("-", ""), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Сессия Microsoft принадлежит другому аккаунту. Войдите заново в выбранный аккаунт.");
 
-        var payload = JsonSerializer.Serialize(new
-        {
-            variant = slim ? "slim" : "classic",
-            url = "data:image/png;base64," + Convert.ToBase64String(png),
-        });
-
-        using var request = new HttpRequestMessage(HttpMethod.Put, SkinsUrl)
-        {
-            Content = new StringContent(payload, Encoding.UTF8, "application/json"),
-        };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        if (string.IsNullOrWhiteSpace(session.AccessToken))
+            throw new InvalidOperationException("Нет действующей сессии Microsoft. Войдите в аккаунт заново.");
+        using var request = SkinUploadRequest.Create(session.AccessToken, png, slim);
 
         using var response = await Http.SendAsync(request, ct);
-        var text = await response.Content.ReadAsStringAsync(ct);
 
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(
-                $"Microsoft отклонил скин ({(int)response.StatusCode}). {ExtractError(text)}");
+            throw new InvalidOperationException(SkinUploadRequest.ErrorMessage((int)response.StatusCode));
 
         Log.Info($"[Skin] Скин применён к аккаунту {account.Name} ({(slim ? "slim" : "classic")})");
     }
 
-    private static string ExtractError(string body)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(body);
-            if (doc.RootElement.TryGetProperty("errorMessage", out var message))
-                return message.GetString() ?? "";
-        }
-        catch { }
 
-        return body.Length > 200 ? body[..200] : body;
-    }
 }
 
 /// <summary>

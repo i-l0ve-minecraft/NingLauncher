@@ -5,11 +5,18 @@
 *.suo
 
 # Сборка
+**/bin/
+**/obj/
 [Bb]in/
 [Oo]bj/
 dist/
 tools/NingSetup/Resources/app.zip
+*.pdb
 *.log
+
+# Python / тесты
+__pycache__/
+*.pyc
 
 # Локальные тестовые данные и служебные папки
 src/.dev-*/

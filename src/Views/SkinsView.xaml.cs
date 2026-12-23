@@ -301,6 +301,8 @@ public partial class SkinsView : UserControl
         Notify("Текущий скин сохранён в библиотеку");
     }
 
+    private bool _applying;
+
     private async void Apply_Click(object sender, RoutedEventArgs e)
     {
         if (_account is not { Type: "microsoft" })
@@ -315,13 +317,16 @@ public partial class SkinsView : UserControl
             return;
         }
 
+        if (_applying) return;
+        _applying = true;
+        var account = _account;
         ApplyButton.IsEnabled = false;
         Notify($"Применяю скин «{_selected.Name}»…");
 
         try
         {
-            await _official.ApplyAsync(_account, _previewBytes, _previewSlim);
-            Notify("Скин применён. В игре он появится после перезахода.");
+            await _official.ApplyAsync(account, _previewBytes, _previewSlim);
+            Notify($"Скин применён к {account.Name}. В игре он появится после перезахода.");
             SetStatus("Скин применён на аккаунт Microsoft", error: false);
         }
         catch (Exception ex)
@@ -332,6 +337,7 @@ public partial class SkinsView : UserControl
         }
         finally
         {
+            _applying = false;
             UpdateButtons();
         }
     }
@@ -355,7 +361,7 @@ public partial class SkinsView : UserControl
     private void UpdateButtons()
     {
         bool microsoft = _account is { Type: "microsoft" };
-        ApplyButton.IsEnabled = microsoft && _selected != null && _previewBytes != null;
+        ApplyButton.IsEnabled = !_applying && microsoft && _selected != null && _previewBytes != null;
         SaveCurrentButton.IsEnabled = microsoft && _officialBytes != null;
     }
 

@@ -112,75 +112,16 @@ namespace NingLauncher.Controls
 
         private void OnMouseEnter(object sender, MouseEventArgs e)
         {
-            var anim = new DoubleAnimation(0.15, TimeSpan.FromMilliseconds(150));
-            Glare.BeginAnimation(OpacityProperty, anim);
+            Glare.BeginAnimation(OpacityProperty, null);
+            if (Motion.Enabled) Glare.BeginAnimation(OpacityProperty, new DoubleAnimation(0.15, TimeSpan.FromMilliseconds(150)));
+            else Glare.Opacity = 0;
         }
 
         private void OnMouseLeave(object sender, MouseEventArgs e)
         {
-            var duration = TimeSpan.FromMilliseconds(300);
-            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-            var animScaleX = new DoubleAnimation(1.0, duration) { EasingFunction = ease };
-            var animScaleY = new DoubleAnimation(1.0, duration) { EasingFunction = ease };
-            var animSkewX = new DoubleAnimation(0, duration) { EasingFunction = ease };
-            var animSkewY = new DoubleAnimation(0, duration) { EasingFunction = ease };
-            var animTransY = new DoubleAnimation(0, duration) { EasingFunction = ease };
-
-            animSkewX.Completed += (s, ev) => { CardSkew.BeginAnimation(SkewTransform.AngleXProperty, null); CardSkew.AngleX = 0; };
-            animSkewY.Completed += (s, ev) => { CardSkew.BeginAnimation(SkewTransform.AngleYProperty, null); CardSkew.AngleY = 0; };
-            animScaleX.Completed += (s, ev) => { CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, null); CardScale.ScaleX = 1.0; };
-            animScaleY.Completed += (s, ev) => { CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, null); CardScale.ScaleY = 1.0; };
-            animTransY.Completed += (s, ev) => { CardTranslate.BeginAnimation(TranslateTransform.YProperty, null); CardTranslate.Y = 0; };
-
-            CardSkew.BeginAnimation(SkewTransform.AngleXProperty, animSkewX);
-            CardSkew.BeginAnimation(SkewTransform.AngleYProperty, animSkewY);
-            CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, animScaleX);
-            CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, animScaleY);
-            CardTranslate.BeginAnimation(TranslateTransform.YProperty, animTransY);
-
-            var glareAnim = new DoubleAnimation(0, TimeSpan.FromMilliseconds(200));
-            Glare.BeginAnimation(OpacityProperty, glareAnim);
-        }
-
-        private void OnMouseMove(object sender, MouseEventArgs e)
-        {
-            if (!UiSettings.Enable3D) return;
-
-            var pos = e.GetPosition(TiltContainer);
-            double w = TiltContainer.ActualWidth;
-            double h = TiltContainer.ActualHeight;
-            if (w == 0 || h == 0) return;
-
-            CardSkew.BeginAnimation(SkewTransform.AngleXProperty, null);
-            CardSkew.BeginAnimation(SkewTransform.AngleYProperty, null);
-            CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-            CardTranslate.BeginAnimation(TranslateTransform.YProperty, null);
-
-            double px = (pos.X / w) - 0.5;
-            double py = (pos.Y / h) - 0.5;
-
-            double angleY = px * 28;
-            double angleX = -py * 28;
-
-            double radX = angleX * Math.PI / 180;
-            double radY = angleY * Math.PI / 180;
-
-            CardScale.ScaleX = Math.Cos(radY) * 1.05;
-            CardScale.ScaleY = Math.Cos(radX) * 1.05;
-            CardSkew.AngleX = -Math.Sin(radY) * 30;
-            CardSkew.AngleY = -Math.Sin(radX) * 30;
-            CardTranslate.Y = -5;
-
-            var glareBrush = Glare.Background as LinearGradientBrush;
-            if (glareBrush != null)
-            {
-                double sx = 50 - (px * 2) * 50;
-                double sy = 50 - (py * 2) * 50;
-                glareBrush.StartPoint = new Point(sx / 100, sy / 100);
-                glareBrush.EndPoint = new Point((sx + 100) / 100, (sy + 100) / 100);
-            }
+            Glare.BeginAnimation(OpacityProperty, null);
+            Glare.Opacity = 0;
+            if (Motion.Enabled) Glare.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(160)));
         }
 
         private void OnMouseDown(object sender, MouseButtonEventArgs e)
