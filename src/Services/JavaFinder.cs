@@ -140,9 +140,8 @@ public static class JavaFinder
             using var process = Process.Start(psi);
             if (process == null) return null;
 
-            var err = process.StandardError.ReadToEnd();
-            var stdout = process.StandardOutput.ReadToEnd();
-
+            var errRead = process.StandardError.ReadToEndAsync();
+            var outRead = process.StandardOutput.ReadToEndAsync();
             if (!process.WaitForExit(4000))
             {
                 try { process.Kill(true); } catch { }
@@ -151,7 +150,7 @@ public static class JavaFinder
 
             if (process.ExitCode != 0) return null;
 
-            var text = err + stdout;
+            var text = errRead.GetAwaiter().GetResult() + outRead.GetAwaiter().GetResult();
             var match = Regex.Match(text, @"java\.version\s*=\s*(?<v>[^\r\n]+)");
             string version = match.Success ? match.Groups["v"].Value.Trim() : "";
 

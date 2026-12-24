@@ -16,6 +16,16 @@
   <img alt="C#" src="https://img.shields.io/badge/C%23-12-239120?logo=csharp&logoColor=white">
 </p>
 
+## Ревизия 3.6.0 — обслуживание сборок
+
+Единые загрузки, снимки и восстановление, Java Temurin, диагностика, настройки
+поведения окон, цвета, очистка места и экспериментальный admin-overlay.
+Новые разделы: **Настройки → Управление**.
+
+[Что готово, ограничения, проверки, структура проектов и сборка установщика](docs/MAINTENANCE-3.6.0.md).
+Готовый Windows x64-пакет включает .NET; конечному пользователю SDK не требуется.
+Setup.exe и поведение в самой игре ещё требуют проверки на Windows.
+
 ## Ревизия 3.5.0 — взаимодействия и скины
 
 Округлённые плитки со стабильным наведением, общая шапка, скрываемое меню,
@@ -99,14 +109,15 @@ dotnet run --project src\NingLauncher.csproj -c Release
 pwsh -File tools\build-installer.ps1
 ```
 
-Скрипт публикует лаунчер, упаковывает его в `app.zip` и собирает единый
-`dist\NingLauncherSetup.exe` через IExpress. Установщик при необходимости сам предлагает
-установить .NET Desktop Runtime 8.
+Скрипт публикует self-contained win-x64-пакет и собирает
+`dist\NingLauncherSetup-3.6.0.exe` через **Inno Setup 6.3+** (требуется разработчику).
+.NET включён в пакет; пользователю не предлагается ставить отдельный runtime.
+Сборка и проверка Setup.exe выполняются на Windows. См. [руководство](docs/MAINTENANCE-3.6.0.md).
 
 ### Обновления
 
 ```powershell
-pwsh -File tools\make-update.ps1 -Version 3.5.0 -Notes "Что нового"
+pwsh -File tools\make-update.ps1 -Version 3.6.0 -Notes "Что нового"
 ```
 
 Скрипт готовит архив лаунчера и `version.json` в `dist\updates\`. Пример манифеста —
@@ -129,16 +140,20 @@ src/
   MainWindow.*   главное окно и навигация
 
 tools/
-  NingSetup/     установщик NingLauncherSetup
+  NingSetup/     исторический установщик; новый build его не использует
   *.ps1          сборка установщика, обновлений и проверка манифеста
 
+projects/        независимый NingLauncher.Core
+installer/       мастер Inno Setup
+tests/           сервисные, policy и Windows-регрессии
+NingLauncher.sln решение App / Services / Tests для .NET SDK 8
 updates/         пример манифеста автообновления
 ```
 
 ## Данные лаунчера
 
 ```text
-%LOCALAPPDATA%\NingLauncher\app      установленные файлы лаунчера
+%LOCALAPPDATA%\Programs\NingLauncher установленные файлы нового мастера
 %USERPROFILE%\.ninglauncher          данные пользователя
   config.json                        настройки, аккаунты и список инстансов
   shared\                            общий кэш Minecraft, Fabric и Java
@@ -161,6 +176,6 @@ updates/         пример манифеста автообновления
 Поверх UI-ревизии добавлены короткие появления страниц и карточек, мягкий отклик
 кнопок и размытие под диалогами. Новые эффекты учитывают настройку анимаций Windows
 и высокую контрастность; размытие ограничено уровнем рендеринга и числом пикселей.
-Этот раздел описывает прежнюю UI-ревизию 3.4.2. Текущая версия — 3.5.0; см. новый отчёт выше.
+Этот раздел описывает прежнюю UI-ревизию 3.4.2. Текущая версия — 3.6.0; см. новый отчёт выше.
 
 Описание, результаты проверок и Windows-чек-лист: [docs/MOTION-REVIEW.md](docs/MOTION-REVIEW.md).

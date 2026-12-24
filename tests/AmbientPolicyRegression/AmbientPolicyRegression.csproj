@@ -9,4 +9,8 @@
     <Compile Include="../../src/Config.cs" Link="Config.cs"/>
     <Compile Include="../../src/Services/SecretStore.cs" Link="SecretStore.cs"/>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../projects/NingLauncher.Core/NingLauncher.Core.csproj"/>
+    <Compile Include="../../src/Services/Maintenance/ConfigBackupService.cs" Link="ConfigBackupService.cs"/>
+  </ItemGroup>
 </Project>

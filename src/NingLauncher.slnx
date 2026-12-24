@@ -1,3 +1,14 @@
 <Solution>
-  <Project Path="NingLauncher.csproj" />
+  <Folder Name="/App/"><Project Path="NingLauncher.csproj" /></Folder>
+  <Folder Name="/Services/"><Project Path="../projects/NingLauncher.Core/NingLauncher.Core.csproj" /></Folder>
+  <Folder Name="/Tests/">
+    <Project Path="../tests/AmbientPolicyRegression/AmbientPolicyRegression.csproj" />
+    <Project Path="../tests/AmbientWindowsRegression/AmbientWindowsRegression.csproj" />
+    <Project Path="../tests/CacheRegression/CacheRegression.csproj" />
+    <Project Path="../tests/InteractionPolicyRegression/InteractionPolicyRegression.csproj" />
+    <Project Path="../tests/InteractionWindowsRegression/InteractionWindowsRegression.csproj" />
+    <Project Path="../tests/MotionPolicyRegression/MotionPolicyRegression.csproj" />
+    <Project Path="../tests/MotionWindowsRegression/MotionWindowsRegression.csproj" />
+    <Project Path="../tests/ServicesRegression/ServicesRegression.csproj" />
+  </Folder>
 </Solution>

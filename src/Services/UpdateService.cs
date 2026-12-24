@@ -424,43 +424,13 @@ public static class UpdateService
                 return false;
             }
 
-            using var response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
-
-            long total = response.Content.Headers.ContentLength ?? -1;
-            if (total > MaxArchiveBytes)
-            {
-                Log.Info($"[Update] Архив слишком большой: {total} байт");
-                return false;
-            }
-
-            await using (var content = await response.Content.ReadAsStreamAsync())
-            await using (var file = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
-            {
-                var buffer = new byte[81920];
-                long read = 0;
-                int n;
-
-                while ((n = await content.ReadAsync(buffer)) > 0)
-                {
-                    await file.WriteAsync(buffer.AsMemory(0, n));
-                    read += n;
-
-                    if (read > MaxArchiveBytes) return false;
-
-                    if (total > 0)
-                    {
-                        progress?.Report(new UpdateProgress
-                        {
-                            Message = "Скачивание обновления…",
-                            Fraction = (double)read / total,
-                        });
-                    }
-                }
-            }
+            await DownloadManager.Shared.DownloadAsync(url, zipPath, "Обновление лаунчера", maxBytes: MaxArchiveBytes,
+                progress: new Progress<double>(fraction => progress?.Report(new UpdateProgress
+                    { Message = "Скачивание обновления…", Fraction = fraction })));
 
             return new FileInfo(zipPath).Length > 0;
         }
+        catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
             Log.Info($"[Update] Не удалось скачать {url}: {ex.Message}");

@@ -33,7 +33,9 @@ public static class GameService
 
     private static MinecraftLauncher CreateLauncher(Instance instance, Action<string, double>? onProgress)
     {
-        var launcher = new MinecraftLauncher(BuildPath(instance));
+        var parameters = MinecraftLauncherParameters.CreateDefault(BuildPath(instance));
+        parameters.GameInstaller = new ManagedGameInstaller();
+        var launcher = new MinecraftLauncher(parameters);
 
         if (onProgress != null)
             launcher.FileProgressChanged += (_, e) => onProgress(e.Name ?? "", e.TotalTasks > 0 ? (double)e.ProgressedTasks / e.TotalTasks : 0);
@@ -49,7 +51,7 @@ public static class GameService
     }
 
     public static async Task<Process> LaunchAsync(Instance instance, string username, string uuid,
-        string accessToken, int ramMb, string? javaPath, string? jvmArgs)
+        string accessToken, int ramMb, string? javaPath, string? jvmArgs, bool showConsole = false, bool captureLogs = true)
     {
         Directory.CreateDirectory(instance.Dir);
 
@@ -145,8 +147,13 @@ public static class GameService
         instance.LastLogPath = logFile;
         instance.LastPlayedAt = DateTime.UtcNow;
 
-        process.StartInfo.RedirectStandardOutput = true;
-        process.StartInfo.RedirectStandardError = true;
+        // Native Java console owns stdout/stderr when requested; Minecraft still writes logs/latest.log.
+        captureLogs = captureLogs && !showConsole;
+        process.StartInfo.CreateNoWindow = !showConsole;
+        if (showConsole && Path.GetFileName(process.StartInfo.FileName).Equals("javaw.exe", StringComparison.OrdinalIgnoreCase))
+            process.StartInfo.FileName = Path.Combine(Path.GetDirectoryName(process.StartInfo.FileName)!, "java.exe");
+        process.StartInfo.RedirectStandardOutput = captureLogs;
+        process.StartInfo.RedirectStandardError = captureLogs;
         process.StartInfo.UseShellExecute = false;
 
         var sink = new LogSink(logFile);
@@ -165,9 +172,12 @@ public static class GameService
             if (postCmd != null) RunCommand(workDir, postCmd, wait: false);
         };
 
-        process.Start();
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+        try
+        {
+            process.Start();
+            if (captureLogs) { process.BeginOutputReadLine(); process.BeginErrorReadLine(); }
+        }
+        catch { sink.Close(); throw; }
 
         return process;
     }

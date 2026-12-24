@@ -138,11 +138,7 @@ public static class NeoForgeInstaller
             var tmp = installer + ".tmp";
             try
             {
-                using var response = await Http.GetAsync(InstallerUrl(version), HttpCompletionOption.ResponseHeadersRead, ct);
-                response.EnsureSuccessStatusCode();
-                await using (var input = await response.Content.ReadAsStreamAsync(ct))
-                await using (var output = File.Create(tmp))
-                    await input.CopyToAsync(output, ct);
+                await DownloadManager.Shared.DownloadAsync(InstallerUrl(version), tmp, "NeoForge", ct);
                 File.Move(tmp, installer, true);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

@@ -334,6 +334,7 @@ public static class ModrinthClient
     public static async Task<ModrinthInstallResult> InstallAsync(Instance instance, ModrinthProject project,
         string mcVersion, string loader, IProgress<string>? progress = null, CancellationToken ct = default)
     {
+        using var backupBatch = BackupService.BeginBatch();
         return await InstallCoreAsync(instance, project, mcVersion, loader, progress, new HashSet<string>(StringComparer.OrdinalIgnoreCase), ct);
     }
 
@@ -368,23 +369,27 @@ public static class ModrinthClient
         string fileName = SanitizeFileName(file.FileName, folder);
         string target = Path.Combine(targetDir, fileName);
 
+        bool skipDownload = File.Exists(target) && file.Size > 0 && new FileInfo(target).Length == file.Size;
+        if (skipDownload && !string.IsNullOrWhiteSpace(file.Hashes.Sha512))
+            skipDownload = await FileHashes.MatchesAsync(target, file.Hashes.Sha512, "SHA512", ct);
         var result = new ModrinthInstallResult
         {
             ProjectTitle = project.Title,
             Version = version.Label,
             FileName = fileName,
             TargetFolder = folder,
-            Skipped = File.Exists(target) && file.Size > 0 && new FileInfo(target).Length == file.Size,
+            Skipped = skipDownload,
         };
 
         if (!result.Skipped)
         {
+            await BackupService.BeforeModChangeAsync(instance, ct);
             progress?.Report($"Скачиваю «{project.Title}» {version.Label}…");
 
             byte[] bytes;
             try
             {
-                bytes = await Http.GetByteArrayAsync(file.Url, ct);
+                bytes = await DownloadManager.Shared.GetBytesAsync(file.Url, "Modrinth", ct);
             }
             catch (HttpRequestException ex)
             {
@@ -402,7 +407,7 @@ public static class ModrinthClient
                     throw new InvalidOperationException("Контрольная сумма SHA-512 файла не совпала");
             }
 
-            await File.WriteAllBytesAsync(target, bytes, ct);
+            await SafeFiles.WriteAtomicAsync(target, bytes, ct);
             Log.Info($"[Modrinth] Установлен {project.Slug} {version.Label} → {target}");
         }
         else
@@ -410,6 +415,31 @@ public static class ModrinthClient
             Log.Info($"[Modrinth] {project.Slug} {version.Label} уже на месте");
         }
 
+        // Preserve the previous mod instead of leaving two versions active or deleting it.
+        var previous = ModrinthStore.List(instance).FirstOrDefault(p => p.ProjectId == project.Id && p.ProjectType == "mod");
+        if (folder == "mods" && previous != null && previous.FileName != fileName &&
+            Path.GetFileName(previous.FileName) == previous.FileName)
+        {
+            string old = SafeFiles.Under(targetDir, previous.FileName);
+            bool disabled = !File.Exists(old) && File.Exists(old + ".disabled");
+            if (File.Exists(old) || File.Exists(old + ".disabled"))
+            {
+                await BackupService.BeforeModChangeAsync(instance, ct);
+                if (disabled && File.Exists(target + ".disabled")) throw new IOException("Новая версия уже отключена: проверьте файлы мода вручную.");
+                string archive = SafeFiles.Under(BackupService.Root(instance), "replaced");
+                Directory.CreateDirectory(archive);
+                foreach (string original in new[] { old, old + ".disabled" })
+                    if (File.Exists(original))
+                    {
+                        SafeFiles.RejectLinks(original);
+                        File.Move(original, Path.Combine(archive, Guid.NewGuid().ToString("N") + "-" + Path.GetFileName(original)));
+                    }
+                if (disabled) File.Move(target, target + ".disabled");
+                InstanceHealthService.Forget(instance, "mods/" + previous.FileName);
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(file.Hashes.Sha512))
+            InstanceHealthService.Record(instance, folder + "/" + fileName, file.Url, file.Hashes.Sha512, "SHA512");
         if (folder == "mods")
             SaveModState(instance, project, version, fileName);
         else

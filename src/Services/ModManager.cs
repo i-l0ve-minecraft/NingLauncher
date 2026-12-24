@@ -214,6 +214,7 @@ public static class ModManager
     // --- Операции с файлами ---
     public static async Task SetEnabledAsync(Instance instance, ModInfo mod, bool enabled, CancellationToken ct = default)
     {
+        await BackupService.BeforeModChangeAsync(instance, ct);
         if (mod.IsLocal)
         {
             MoveLocal(instance, mod, enabled);
@@ -274,6 +275,8 @@ public static class ModManager
     public static async Task InstallAsync(Instance instance, ModInfo mod, bool enable, CancellationToken ct = default)
     {
         if (mod.IsLocal) return;
+        using var backupBatch = BackupService.BeginBatch();
+        await BackupService.BeforeModChangeAsync(instance, ct);
 
         // Мод в официальном списке, но файл и зависимости берём с Modrinth.
         if (mod.IsModrinthSource && await TryInstallFromModrinthAsync(instance, mod, enable, ct)) return;
@@ -301,6 +304,10 @@ public static class ModManager
         string enabledPath = Path.Combine(modsDir, fileName);
         string disabledPath = enabledPath + ".disabled";
 
+        await SafeFiles.WriteAtomicAsync(enable ? enabledPath : disabledPath, bytes, ct);
+        string other = enable ? disabledPath : enabledPath;
+        if (File.Exists(other)) File.Delete(other);
+
         // Если раньше файл назывался иначе (например, сменился fileName в каталоге) — убираем старый.
         var previous = ModStateStore.Load(instance).Get(mod.Id);
         if (previous != null && !string.IsNullOrEmpty(previous.FileName) &&
@@ -311,17 +318,13 @@ public static class ModManager
             {
                 if (File.Exists(oldPath)) File.Delete(oldPath);
                 if (File.Exists(oldPath + ".disabled")) File.Delete(oldPath + ".disabled");
+                InstanceHealthService.Forget(instance, "mods/" + SanitizeFileName(previous.FileName));
             }
             catch (Exception ex)
             {
                 Log.Info($"[Mods] Не удалось удалить старый файл {oldPath}: {ex.Message}");
             }
         }
-
-        if (File.Exists(enabledPath)) File.Delete(enabledPath);
-        if (File.Exists(disabledPath)) File.Delete(disabledPath);
-
-        await File.WriteAllBytesAsync(enable ? enabledPath : disabledPath, bytes, ct);
 
         var state = ModStateStore.Load(instance);
         bool wasInstalled = mod.IsInstalled;
@@ -337,6 +340,7 @@ public static class ModManager
         });
 
         ModStateStore.Save(instance, state);
+        InstanceHealthService.Record(instance, "mods/" + fileName, mod.ResolvedDownloadUrl, sha, "SHA256");
 
         mod.LocalFileName = fileName;
         mod.IsInstalled = true;
@@ -385,6 +389,7 @@ public static class ModManager
                     string oldPath = Path.Combine(modsDir, SanitizeFileName(previous.FileName));
                     if (File.Exists(oldPath)) File.Delete(oldPath);
                     if (File.Exists(oldPath + ".disabled")) File.Delete(oldPath + ".disabled");
+                    InstanceHealthService.Forget(instance, "mods/" + SanitizeFileName(previous.FileName));
                 }
                 catch (Exception ex)
                 {
@@ -433,6 +438,7 @@ public static class ModManager
 
     public static void Delete(Instance instance, ModInfo mod)
     {
+        if (BackupService.GameRunning?.Invoke() == true) throw new InvalidOperationException("Закройте игру перед изменением модов.");
         if (mod.Required)
             throw new InvalidOperationException($"«{mod.Name}» обязательный мод, его нельзя удалить.");
 
@@ -459,6 +465,7 @@ public static class ModManager
         if (mod.IsModrinth && mod.Id.StartsWith("modrinth:", StringComparison.OrdinalIgnoreCase))
             ModrinthStore.Remove(instance, mod.Id["modrinth:".Length..]);
 
+        InstanceHealthService.Forget(instance, "mods/" + mod.LocalFileName);
         mod.IsInstalled = false;
         mod.IsEnabled = false;
         mod.IsUpdateAvailable = false;
@@ -701,6 +708,7 @@ public static class ModManager
 
     public static async Task<ModSyncReport> UpdateAllAsync(Instance instance, ModCatalog catalog, CancellationToken ct = default)
     {
+        using var backupBatch = BackupService.BeginBatch();
         var report = new ModSyncReport();
 
         foreach (var mod in catalog.Mods.Where(m => m.IsInstalled && m.IsUpdateAvailable).ToList())
@@ -783,6 +791,7 @@ public static class ModManager
     /// <summary>Откатывает последнее применение пресета: файлы и mods.json.</summary>
     public static async Task<ModSyncReport> UndoLastAsync(Instance instance)
     {
+        await BackupService.BeforeModChangeAsync(instance, default);
         var report = new ModSyncReport();
         string path = UndoPath(instance);
 
@@ -844,6 +853,7 @@ public static class ModManager
     /// <summary>Копирует сторонний jar в mods/ инстанса и возвращает имя файла.</summary>
     public static string AddLocal(Instance instance, string sourcePath)
     {
+        if (BackupService.GameRunning?.Invoke() == true) throw new InvalidOperationException("Закройте игру перед изменением модов.");
         if (!File.Exists(sourcePath)) throw new FileNotFoundException("Файл не найден", sourcePath);
         if (!sourcePath.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Нужен .jar файл");
@@ -941,7 +951,7 @@ public static class ModManager
             return await File.ReadAllBytesAsync(uri.LocalPath, ct);
         }
 
-        return await Http.GetByteArrayAsync(url, ct);
+        return await DownloadManager.Shared.GetBytesAsync(url, "Моды", ct);
     }
 
     // --- Утилиты ---

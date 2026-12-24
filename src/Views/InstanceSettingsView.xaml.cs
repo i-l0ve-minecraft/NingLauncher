@@ -58,6 +58,7 @@ public partial class InstanceSettingsView : UserControl
     {
         var host = Window.GetWindow(this) as MainWindow;
 
+        if (host?.MaintenanceBlocked == true || OperationsView.MaintenanceBusy) { RepairStatus.Text = "Закройте игру и дождитесь завершения операции"; return; }
         RepairButton.IsEnabled = false;
         RepairStatus.Text = "Проверяю…";
         host?.ShowNotification($"Проверяю файлы игры для «{_instance.Name}»…");

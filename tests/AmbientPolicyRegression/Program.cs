@@ -60,5 +60,5 @@ try
         Check($"config roundtrip {motion}/{particles}", loaded.AnimateWallpaper==motion && loaded.ThemeParticles==particles && loaded.Theme=="Sakura");
     }
 }
-finally { if (Directory.Exists(temp)) Directory.Delete(temp,true); }
+finally { await ConfigBackupService.WaitForIdleAsync(); if (Directory.Exists(temp)) Directory.Delete(temp,true); }
 Console.WriteLine($"{passed}/{passed} ambient policy/config checks passed; no WPF runtime exercised.");

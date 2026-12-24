@@ -29,3 +29,6 @@ src/dist-auth-*/
 # ОС
 Thumbs.db
 .DS_Store
+
+# Interrupted WPF compiler temporary projects
+*_wpftmp.csproj

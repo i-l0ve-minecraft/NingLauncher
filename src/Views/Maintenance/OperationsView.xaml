@@ -1,0 +1,78 @@
+<UserControl x:Class="NingLauncher.Views.OperationsView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:NingLauncher.Views" Foreground="{DynamicResource Text}">
+ <Grid Margin="0,8,0,0">
+  <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TabControl>
+   <TabItem Header="Запуск">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20" MaxWidth="780" HorizontalAlignment="Left">
+     <TextBlock Text="Игра и лаунчер" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
+     <CheckBox x:Name="ConsoleCheck" Content="Показывать консоль Java" Margin="0,0,0,12"/>
+     <TextBlock Text="При запуске игры" Margin="0,8"/>
+     <ComboBox x:Name="LaunchAction" Style="{DynamicResource NingCombo}"><ComboBoxItem Content="Скрыть лаунчер"/><ComboBoxItem Content="Ничего не делать"/><ComboBoxItem Content="Закрыть лаунчер"/></ComboBox>
+     <TextBlock Text="После выхода из игры" Margin="0,12,0,8"/>
+     <ComboBox x:Name="ExitAction" Style="{DynamicResource NingCombo}"><ComboBoxItem Content="Показать лаунчер"/><ComboBoxItem Content="Ничего не делать"/><ComboBoxItem Content="Закрыть лаунчер"/></ComboBox>
+     <TextBlock Text="Если лаунчер полностью закрыт, действие после выхода и оверлей недоступны. При скрытии он остаётся в фоне; нажмите значок NingLauncher в трее, чтобы вернуть окно." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,10,0,18"/>
+     <CheckBox x:Name="LaunchBackup" Content="Снимок saves + config перед запуском" Margin="0,6"/>
+     <CheckBox x:Name="ModBackup" Content="Снимок saves + config перед установкой/обновлением модов" Margin="0,6"/>
+     <TextBlock Text="Хранить снимков сборки (1–100)" Margin="0,10,0,5"/><TextBox x:Name="KeepBox" Width="100" HorizontalAlignment="Left"/>
+     <TextBlock Text="Хранить копий config.json (2–100)" Margin="0,10,0,5"/><TextBox x:Name="ConfigKeepBox" Width="100" HorizontalAlignment="Left"/>
+     <CheckBox x:Name="OverlayCheck" Content="Ning Overlay · Shift+Tab · эксперимент для администраторов" Margin="0,18,0,6"/>
+     <TextBlock Text="Оконный/безрамочный режим. Инвентарь требует отдельного игрового мода; сейчас показывается только информация о сеансе." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+     <Button Content="Сохранить" Click="Save_Click" Style="{DynamicResource GhostButton}" HorizontalAlignment="Left" Padding="18,8" Margin="0,20,0,0"/>
+    </StackPanel></ScrollViewer>
+   </TabItem>
+   <TabItem Header="Загрузки">
+    <Grid Margin="16"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel><TextBlock Text="Единая очередь" FontSize="22" FontWeight="Bold"/><TextBlock Text="Minecraft · моды · Java · обновления. Пауза действует в текущем сеансе; после обрыва повторите исходную операцию." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,8,0,12"/>
+      <StackPanel Orientation="Horizontal"><TextBlock Text="Лимит, КиБ/с (0 — без лимита)" VerticalAlignment="Center"/><TextBox x:Name="LimitBox" Width="110" Margin="10,0"/><Button Content="Применить" Click="Limit_Click" Style="{DynamicResource GhostButton}" Padding="12,6"/></StackPanel>
+     </StackPanel>
+     <ListBox x:Name="DownloadsList" Grid.Row="1" Margin="0,16" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch">
+      <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="5,8"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/><ProgressBar Value="{Binding Percent}" Maximum="100" Height="4" Margin="0,8,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <StackPanel Grid.Row="2" Orientation="Horizontal"><Button Content="Пауза" Click="Pause_Click" Style="{DynamicResource GhostButton}" Padding="14,7"/><Button Content="Продолжить" Click="Resume_Click" Style="{DynamicResource GhostButton}" Padding="14,7" Margin="8,0"/><Button Content="Отменить" Click="Cancel_Click" Style="{DynamicResource GhostButton}" Padding="14,7"/></StackPanel>
+    </Grid>
+   </TabItem>
+   <TabItem Header="Сборки и копии">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
+     <TextBlock Text="Обслуживание сборки" FontSize="22" FontWeight="Bold"/>
+     <ComboBox x:Name="InstanceBox" DisplayMemberPath="Name" Style="{DynamicResource NingCombo}" Margin="0,14" SelectionChanged="Instance_Changed"/>
+     <WrapPanel><Button Content="Проверить сборку" Click="Check_Click" Style="{DynamicResource GhostButton}" Padding="12,8" Margin="0,0,8,8"/><Button Content="Исправить скачиваемые файлы" Click="Repair_Click" Style="{DynamicResource GhostButton}" Padding="12,8" Margin="0,0,8,8"/><Button Content="Подготовить Java" Click="Java_Click" Style="{DynamicResource GhostButton}" Padding="12,8" Margin="0,0,8,8"/><Button Content="Отменить операцию" Click="Stop_Click" Style="{DynamicResource GhostButton}" Padding="12,8" Margin="0,0,8,8"/></WrapPanel>
+     <TextBlock Text="Изменённые config и saves не исправляются автоматически. Непроверенные файлы без эталонного хеша остаются нетронутыми." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,6"/>
+     <ListBox x:Name="HealthList" DisplayMemberPath="Summary" MaxHeight="220" Background="Transparent" Margin="0,8"/>
+     <TextBlock Text="Снимки saves + config" FontSize="18" FontWeight="Bold" Margin="0,18,0,8"/>
+     <ComboBox x:Name="SnapshotBox" Style="{DynamicResource NingCombo}" DisplayMemberPath="Name"/>
+     <WrapPanel Margin="0,8"><Button Content="Создать снимок" Click="Snapshot_Click" Style="{DynamicResource GhostButton}" Padding="12,8" Margin="0,0,8,0"/><Button Content="Восстановить выбранный" Click="Restore_Click" Style="{DynamicResource GhostButton}" Padding="12,8"/></WrapPanel>
+     <TextBlock Text="Резервные копии config.json" FontSize="18" FontWeight="Bold" Margin="0,18,0,8"/>
+     <ComboBox x:Name="ConfigSnapshotBox" Style="{DynamicResource NingCombo}" DisplayMemberPath="Name"/>
+     <TextBlock Text="Восстановление настроек не меняет текущие аккаунты и список сборок. Полная копия файла остаётся в папке backups/config." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8"/>
+     <Button Content="Восстановить настройки" Click="RestoreConfig_Click" Style="{DynamicResource GhostButton}" Padding="12,8" HorizontalAlignment="Left"/>
+     <TextBlock Text="Диагностика последнего запуска" FontSize="18" FontWeight="Bold" Margin="0,22,0,8"/>
+     <WrapPanel><Button Content="Разобрать лог / crash-report" Click="Crash_Click" Style="{DynamicResource GhostButton}" Padding="12,8" Margin="0,0,8,0"/><Button x:Name="TrialButton" Content="Запустить без кандидатов" IsEnabled="False" Click="Trial_Click" Style="{DynamicResource GhostButton}" Padding="12,8"/></WrapPanel>
+     <TextBlock x:Name="CrashText" TextWrapping="Wrap" Margin="0,10,0,20"/>
+    </StackPanel></ScrollViewer>
+   </TabItem>
+   <TabItem Header="Место">
+    <Grid Margin="16"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel><TextBlock Text="Только данные NingLauncher" FontSize="22" FontWeight="Bold"/><TextBlock Text="Внешние .minecraft, системные файлы и общий кэш Java/ассетов не входят. Сборки — подпапки без mods и backups; корневые манифесты не учитываются. Удаление выбранных папок безвозвратно." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,8"/>
+      <StackPanel Orientation="Horizontal"><local:StoragePie x:Name="Pie" Width="120" Height="120" Margin="0,8,18,8"/><TextBlock x:Name="StorageLegend" VerticalAlignment="Center"/></StackPanel>
+     </StackPanel>
+     <ListBox x:Name="StorageList" Grid.Row="1" Background="Transparent" BorderThickness="0"><ListBox.ItemTemplate><DataTemplate><CheckBox IsChecked="{Binding Selected}" Margin="4,7"><StackPanel><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding Size}" Foreground="{DynamicResource Muted}"/></StackPanel></CheckBox></DataTemplate></ListBox.ItemTemplate></ListBox>
+     <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="0,12,0,0"><Button Content="Посчитать заново" Click="Storage_Click" Style="{DynamicResource GhostButton}" Padding="14,8"/><Button Content="Удалить отмеченное…" Click="Clean_Click" Style="{DynamicResource GhostButton}" Padding="14,8" Margin="8,0"/></StackPanel>
+    </Grid>
+   </TabItem>
+   <TabItem Header="Цвета">
+    <StackPanel Margin="24" MaxWidth="600" HorizontalAlignment="Left">
+     <TextBlock Text="Редактор темы" FontSize="22" FontWeight="Bold"/>
+     <TextBlock Text="Цвета #RRGGBB поверх выбранной темы. Пустое поле возвращает цвет темы. Для сплошного фона отключите обои на вкладке оформления." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,10,0,20"/>
+     <TextBlock Text="Акцент"/><TextBox x:Name="AccentBox" Margin="0,5,0,14"/>
+     <TextBlock Text="Фон"/><TextBox x:Name="BackgroundBox" Margin="0,5,0,14"/>
+     <TextBlock Text="Текст"/><TextBox x:Name="TextBoxColor" Margin="0,5,0,14"/>
+     <WrapPanel><Button Content="Применить цвета" Click="Colors_Click" Style="{DynamicResource GhostButton}" Padding="14,8"/><Button Content="Сбросить" Click="ResetColors_Click" Style="{DynamicResource GhostButton}" Padding="14,8" Margin="8,0"/></WrapPanel>
+    </StackPanel>
+   </TabItem>
+  </TabControl>
+  <TextBlock x:Name="Status" Grid.Row="1" TextWrapping="Wrap" Margin="16,12" Foreground="{DynamicResource Accent}" AutomationProperties.LiveSetting="Polite"/>
+ </Grid>
+</UserControl>

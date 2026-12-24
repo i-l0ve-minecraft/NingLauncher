@@ -23,6 +23,7 @@ public partial class SettingsView : UserControl
         VersionText.Text = $"Текущая версия: {System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
 
         LoadSettings();
+        SettingsTabs.Items.Add(new TabItem { Header = "Управление", Content = new OperationsView(cfg, () => { LoadSettings(); ThemeChanged?.Invoke(); SettingsChanged?.Invoke(); }) });
 
         Loaded += (_, _) =>
         {

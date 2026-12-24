@@ -174,6 +174,7 @@ public sealed class Account
 public sealed class Instance
 {
     /// <summary>Имя папки внутри versions. Генерируется один раз и не меняется при переименовании.</summary>
+    public List<Services.ManagedFileRecord> ManagedFiles { get; set; } = new();
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
 
@@ -361,6 +362,18 @@ public sealed class Config
 
     public Session Session { get; set; } = new();
 
+    public bool ShowGameConsole { get; set; } = false;
+    public string OnGameLaunch { get; set; } = "hide";
+    public string OnGameExit { get; set; } = "show";
+    public bool BackupBeforeLaunch { get; set; } = true;
+    public bool BackupBeforeModUpdate { get; set; } = true;
+    public int BackupRetention { get; set; } = 5;
+    public int ConfigBackupRetention { get; set; } = 10;
+    public int DownloadLimitKiB { get; set; } = 0;
+    public bool EnableNingOverlay { get; set; } = false;
+    public string CustomAccent { get; set; } = "";
+    public string CustomBackground { get; set; } = "";
+    public string CustomText { get; set; } = "";
     // --- НАСТРОЙКИ ---
     public string Theme { get; set; } = "Dark";
     public bool Enable3D { get; set; } = true;
@@ -464,7 +477,10 @@ public sealed class Config
         {
             Directory.CreateDirectory(Paths.AppDir);
             var tmp = Paths.ConfigFile + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(this, Opts));
+            string json = JsonSerializer.Serialize(this, Opts);
+            if (File.Exists(Paths.ConfigFile))
+                Services.ConfigBackupService.Queue(File.ReadAllText(Paths.ConfigFile), ConfigBackupRetention);
+            File.WriteAllText(tmp, json);
             File.Move(tmp, Paths.ConfigFile, true);
         }
         catch (Exception ex)

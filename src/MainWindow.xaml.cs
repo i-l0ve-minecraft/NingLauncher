@@ -80,6 +80,12 @@ public partial class MainWindow : Window
         // Переход со схемы «профили + общий .minecraft» на инстансы versions\<id>.
         // Идемпотентно: на свежей установке просто создаёт папки.
         LayoutMigration.Run(_cfg);
+        BackupService.Settings = _cfg;
+        BackupService.GameRunning = () => IsGameRunning;
+        DownloadManager.Shared.BytesPerSecondLimit = Math.Max(0L, _cfg.DownloadLimitKiB) * 1024;
+        foreach (var instance in _cfg.Instances)
+            try { CrashRecoveryService.Restore(instance); } catch (Exception ex) { Log.Info("[CrashRecovery] " + ex.Message); }
+        Closed += (_, _) => { _ningOverlay?.Dispose(); _launcherTray?.Dispose(); };
 
         _api = new ApiClient();
         _auth = new AuthService(_api, _cfg);
@@ -341,6 +347,8 @@ public partial class MainWindow : Window
         UiSettings.Enable3D = _cfg.Enable3D;
         UiSettings.EnableGlow = _cfg.EnableGlow;
         SoundService.ApplyVolume(_cfg);
+        DownloadManager.Shared.BytesPerSecondLimit = Math.Max(0L, _cfg.DownloadLimitKiB) * 1024;
+        ThemeEditor.Apply(_cfg);
 
         Telemetry.SetEnabled(_cfg.SendErrorReports);
         ApplySeasonalTheme();
@@ -845,6 +853,17 @@ public partial class MainWindow : Window
 
     private void SetBusy(bool busy) { _busy = busy; UpdateHomeState(); }
 
+    private NingOverlayService? _ningOverlay;
+    private LauncherTrayService? _launcherTray;
+    private Instance? _gameInstance;
+    private string[]? _trialCandidates;
+    internal bool MaintenanceBlocked => _busy || IsGameRunning;
+    internal void LaunchTrial(Instance instance, string[] files)
+    {
+        if (MaintenanceBlocked || OperationsView.MaintenanceBusy) return;
+        _trialCandidates = files;
+        OnPlayRequested(instance);
+    }
     private bool IsGameRunning => _gameProcess != null && !_gameProcess.HasExited;
 
     private void UpdateHomeState()
@@ -855,20 +874,36 @@ public partial class MainWindow : Window
 
     private void OnGameExited()
     {
-        var startedAt = _gameStartedAt;
-        var instanceName = _gameInstanceName;
-        _gameStartedAt = null;
-
-        Dispatcher.Invoke(() =>
+        Dispatcher.InvokeAsync(async () =>
         {
-            _gameProcess = null;
+            if (_gameProcess == null) return;
+            var process = _gameProcess;
+            if (!process.HasExited) return;
+            int code = process.ExitCode;
+            var startedAt = _gameStartedAt;
+            var instanceName = _gameInstanceName;
+            var instance = _gameInstance;
+            _gameStartedAt = null; _gameProcess = null; _gameInstance = null;
+            _ningOverlay?.Dispose(); _ningOverlay = null;
+            if (instance != null)
+                try { CrashRecoveryService.Restore(instance); } catch (Exception ex) { ShowNotification("Не удалось вернуть моды", true, ex.Message); }
             UpdateHomeState();
-            ShowNotification("Игра закрыта");
+            if (_cfg.OnGameExit == "show") { Show(); WindowState = WindowState.Normal; Activate(); }
+            ShowNotification(code == 0 ? "Игра закрыта" : "Игра завершилась с ошибкой. Диагностика: Настройки → Управление → Сборки и копии.", code != 0);
+            if (code != 0 && instance != null)
+            {
+                try
+                {
+                    var finding = await Task.Run(() => CrashRecoveryService.Analyze(instance));
+                    ShowNotification(finding.Message, true);
+                }
+                catch (Exception ex) { Log.Info("[CrashAnalyzer] " + ex.Message); }
+            }
+            if (startedAt is { } start)
+                _ = Telemetry.ReportGameSessionAsync(instanceName, "", start, DateTime.UtcNow - start, ok: code == 0);
+            process.Dispose();
+            if (_cfg.OnGameExit == "close") Application.Current.Shutdown();
         });
-
-        // Время в игре для админ-статистики.
-        if (startedAt is { } start)
-            _ = Telemetry.ReportGameSessionAsync(instanceName, "", start, DateTime.UtcNow - start, ok: true);
     }
 
     private Account? ActiveAccount => AccountBox.SelectedItem as Account;
@@ -1195,7 +1230,9 @@ public partial class MainWindow : Window
 
     private async void OnPlayRequested(Instance instance)
     {
-        if (_busy) return;
+        if (_busy || OperationsView.MaintenanceBusy) { _trialCandidates = null; return; }
+        var trialCandidates = _trialCandidates;
+        _trialCandidates = null;
 
         if (IsGameRunning)
         {
@@ -1239,7 +1276,15 @@ public partial class MainWindow : Window
                 account.AccessToken = token;
             }
 
+            using var backupBatch = BackupService.BeginBatch();
+            CrashRecoveryService.Restore(instance);
+            if (CrashRecoveryService.HasTrial(instance)) throw new InvalidOperationException("Предыдущий пробный запуск ещё работает.");
             InstanceStore.EnsureLayout(instance);
+            if (_cfg.BackupBeforeLaunch || trialCandidates != null)
+            {
+                ShowNotification("Создаю снимок saves и config…");
+                await BackupService.CreateAsync(instance);
+            }
 
             ShowNotification("Проверяю файлы игры…");
             await GameService.InstallAsync(instance, instance.VersionId, (file, frac) =>
@@ -1274,24 +1319,35 @@ public partial class MainWindow : Window
             int ram = instance.RamMbOverride ?? _cfg.RamMb;
             // Java: своя настройка инстанса → настройка лаунчера → автоподбор под версию игры.
             // Какую Java просит сама версия игры (javaVersion в её json), иначе — по таблице версий.
-            int requiredJava = VersionJava.RequiredMajor(instance)
-                               ?? JavaFinder.RequiredMajor(instance.McVersion);
-
-            var javaPath = JavaFinder.Resolve(instance, _cfg, requiredJava, out bool javaMismatch);
-
-            if (javaMismatch)
-                ShowNotification($"Найдена только несовместимая Java — для {instance.McVersion} нужна " +
-                                 $"Java {requiredJava}", true);
-
-            var process = await GameService.LaunchAsync(instance, name, uuid, token, ram, javaPath, _cfg.JvmArgs);
-
+            ShowNotification("Подбираю Java для версии игры…");
+            var javaPath = await JavaRuntimeManager.EnsureAsync(instance, _cfg);
+            if (trialCandidates != null) CrashRecoveryService.Begin(instance, trialCandidates);
+            bool closeLauncher = _cfg.OnGameLaunch == "close" && trialCandidates == null;
+            var process = await GameService.LaunchAsync(instance, name, uuid, token, ram, javaPath, _cfg.JvmArgs,
+                _cfg.ShowGameConsole, !closeLauncher);
+            _gameInstance = instance;
             _gameProcess = process;
+            try { CrashRecoveryService.Attach(instance, process); }
+            catch (Exception ex) { Log.Info("[CrashRecovery] " + ex.Message); ShowNotification("Журнал пробного запуска не обновлён. Не открывайте второй лаунчер до выхода из игры.", true); }
             _gameStartedAt = DateTime.UtcNow;
             _gameInstanceName = instance.Name;
             _cfg.Save(); // LastLogPath и LastPlayedAt пишутся в LaunchAsync
             ShowNotification($"Игра запущена ({name})");
+            _ningOverlay?.Dispose();
+            if (!closeLauncher) _ningOverlay = new NingOverlayService(this, process, instance,
+                () => _cfg.EnableNingOverlay && _auth.IsAuthenticated && _auth.IsAdmin);
+            if (closeLauncher) Application.Current.Shutdown();
+            else if (_cfg.OnGameLaunch == "hide" || _cfg.OnGameLaunch == "close")
+            {
+                _launcherTray ??= new LauncherTrayService(this);
+                if (_launcherTray.Ready) Hide(); else WindowState = WindowState.Minimized;
+            }
         }
-        catch (Exception ex) { Log.Error(ex); ShowNotification("Не удалось запустить игру", true, ex.Message); }
+        catch (Exception ex)
+        {
+            if (_gameProcess == null) try { CrashRecoveryService.Restore(instance); } catch (Exception recovery) { Log.Info(recovery.Message); }
+            Show(); Log.Error(ex); ShowNotification("Не удалось запустить игру", true, ex.Message);
+        }
         finally
         {
             SetProgress(0);
@@ -1334,6 +1390,7 @@ public partial class MainWindow : Window
         if (index >= 0) merged[index] = dict;
         else merged.Insert(0, dict);
 
+        ThemeEditor.Apply(_cfg);
         ApplyBackdrop();
         _homeView?.ApplyTheme(theme);
         ApplySeasonalTheme();
