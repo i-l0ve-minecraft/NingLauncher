@@ -1,0 +1,34 @@
+<UserControl x:Class="NingLauncher.Views.LauncherImportView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AutomationProperties.Name="Перенос из других лаунчеров">
+ <ScrollViewer x:Name="DialogViewport" MaxHeight="630" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+ <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="18" Padding="22" Width="710">
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <StackPanel><TextBlock Text="Ваши сборки уже здесь?" FontSize="23" FontWeight="Bold"/>
+    <TextBlock Text="Найдём другие лаунчеры и скопируем выбранное. Исходные папки останутся нетронутыми. Закройте игру и исходный лаунчер перед переносом." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,8,0,10"/>
+   </StackPanel>
+   <WrapPanel Grid.Row="1" x:Name="SearchButtons" Margin="0,0,0,10">
+    <Button Content="Повторить поиск" Style="{DynamicResource GhostButton}" Click="Rescan_Click" Padding="12,6" Margin="0,0,8,0"/>
+    <Button Content="Выбрать папку…" Style="{DynamicResource GhostButton}" Click="Folder_Click" Padding="12,6" ToolTip="Папка лаунчера, instances, profiles или отдельной сборки"/>
+   </WrapPanel>
+   <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MinHeight="100" MaxHeight="210" Focusable="True" AutomationProperties.Name="Найденные сборки">
+    <StackPanel x:Name="CandidateRows" Margin="0,0,12,0"/>
+   </ScrollViewer>
+   <StackPanel Grid.Row="3" Margin="0,12,0,0">
+    <TextBlock Text="Что перенести в выбранные сборки" FontWeight="SemiBold"/>
+    <WrapPanel x:Name="PartChoices" Margin="0,7,0,4"/>
+    <TextBlock Text="Настройки: параметры игры и лимит RAM, если найден. Аккаунты, пароли, Java и команды запуска не переносятся. Minecraft и точный загрузчик будут скачаны при первом запуске." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
+   </StackPanel>
+   <ProgressBar Grid.Row="4" x:Name="Progress" Height="4" Margin="0,12,0,8" Minimum="0" Maximum="1"/>
+   <ScrollViewer Grid.Row="5" MaxHeight="90" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" AutomationProperties.LiveSetting="Polite"/>
+   </ScrollViewer>
+   <WrapPanel Grid.Row="6" HorizontalAlignment="Right" Margin="0,14,0,0">
+    <Button x:Name="CloseButton" Content="Пропустить" Style="{DynamicResource GhostButton}" Click="Close_Click" Padding="16,8" Margin="0,0,8,0"/>
+    <Button x:Name="ImportButton" Content="Проверить выбор" Style="{DynamicResource PrimaryButton}" Click="Import_Click" Padding="18,8"/>
+   </WrapPanel>
+  </Grid>
+ </Border>
+ </ScrollViewer>
+</UserControl>

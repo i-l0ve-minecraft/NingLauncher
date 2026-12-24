@@ -31,6 +31,8 @@
                            Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap"/>
             </StackPanel>
             <WrapPanel Margin="0,14,0,0">
+                <Button Content="Из других лаунчеров…" Style="{DynamicResource GhostButton}" Height="34" Padding="12,0" Margin="0,0,8,0" Click="Discover_Click"/>
+                <Button Content="Сборка сервера" Style="{DynamicResource GhostButton}" Height="34" Padding="12,0" Margin="0,0,8,0" Click="ServerPack_Click" ToolTip="Создать, продолжить или обновить официальную сборку"/>
                 <Button Style="{DynamicResource GhostButton}" Height="34" Padding="12,0" Margin="0,0,8,0"
                         Click="Import_Click" ToolTip="Импортировать сборку из файла .ningpack">
                     <StackPanel Orientation="Horizontal">
@@ -101,6 +103,10 @@
                                     <!-- Sibling buttons: keyboard access, no parent mouse handler. -->
                                     <Border Grid.Row="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="8,4">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Width="36" Height="34" Style="{DynamicResource IconButton}" Tag="{Binding}"
+                                                    Click="Shortcut_Click" ToolTip="Ярлык на рабочем столе: запуск без главного окна" AutomationProperties.Name="Создать ярлык на рабочем столе">
+                                                <TextBlock Text="↗" FontSize="20" Foreground="{DynamicResource Text}"/>
+                                            </Button>
                                             <Button Width="36" Height="34" Style="{DynamicResource IconButton}" Tag="{Binding}"
                                                     Click="Clone_Click" ToolTip="Создать копию сборки" AutomationProperties.Name="Создать копию сборки">
                                                 <Path Data="{DynamicResource IconCopy}" Fill="{DynamicResource Text}" Width="14" Height="14" Stretch="Uniform"/>

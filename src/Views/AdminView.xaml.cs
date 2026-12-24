@@ -14,6 +14,7 @@ namespace NingLauncher.Views;
 public partial class AdminView : UserControl
 {
     private readonly ApiClient _api;
+    private NoticeAdminView? _noticeAdmin;
     public event Action<string, string>? ErrorOccurred;
 
     private MainWindow? Host => Window.GetWindow(this) as MainWindow;
@@ -37,6 +38,9 @@ public partial class AdminView : UserControl
     {
         InitializeComponent();
         _api = api;
+        _noticeAdmin = new NoticeAdminView(api);
+        AdminTabs.Items.Add(new TabItem { Header = "Уведомления", Content = _noticeAdmin });
+        _noticeAdmin.SetEditing(AdminModeToggle.IsChecked == true);
 
         AdminModsList.ItemsSource = _adminMods;
 
@@ -199,6 +203,7 @@ public partial class AdminView : UserControl
     private void AdminMode_Changed(object sender, RoutedEventArgs e)
     {
         bool isEnabled = AdminModeToggle.IsChecked == true;
+        _noticeAdmin?.SetEditing(isEnabled);
 
         UpdateStatusBtn.IsEnabled = isEnabled;
         ApplyActionBtn.IsEnabled = isEnabled;

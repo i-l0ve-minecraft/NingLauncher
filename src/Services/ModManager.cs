@@ -500,6 +500,11 @@ public static class ModManager
                 {
                     await SetEnabledAsync(instance, mod, true, ct);
                     report.Enabled.Add(mod.Name);
+                    if (state.IsUpdateAvailable)
+                    {
+                        await InstallAsync(instance, mod, enable: true, ct);
+                        report.Updated.Add(mod.Name);
+                    }
                 }
                 else if (state.IsUpdateAvailable)
                 {

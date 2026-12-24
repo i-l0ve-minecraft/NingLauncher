@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     private readonly SkinsView _skinsView;
     private readonly SettingsView _settingsView;
     private readonly AchievementsView _achievementsView;
+    private readonly ScreenshotsView _screenshotsView;
     private readonly AdminView _adminView;
 
     private InstanceView? _instanceView;
@@ -67,6 +68,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Closing += (_, e) =>
+        {
+            if (ModalContent.Content is LauncherImportView import)
+            { e.Cancel = true; import.RequestClose(); }
+        };
         Loaded += (_, _) =>
         {
             SystemParameters.StaticPropertyChanged += AmbientSystemChanged;
@@ -134,7 +140,8 @@ public partial class MainWindow : Window
         _cosmeticsView = new CosmeticsView(_api);
         _skinsView = new SkinsView(_api, _auth, _cfg);
         _settingsView = new SettingsView(_cfg);
-        _achievementsView = new AchievementsView(_auth);
+        _achievementsView = new AchievementsView(_auth, _api);
+        _screenshotsView = new ScreenshotsView(_instances);
         _achievementsView.LoginRequested += () => NavAccount.IsChecked = true;
         _homeView.PlayRequested += OnPlayRequested;
         _homeView.InstanceOpenRequested += OpenInstance;
@@ -147,6 +154,8 @@ public partial class MainWindow : Window
         _versionsView.ExportRequested += ExportInstance_Click;
         _versionsView.ImportRequested += ImportInstance_Click;
         _versionsView.TrashRequested += OpenTrashDialog;
+        _versionsView.DiscoverRequested += async () => await ShowLauncherImportAsync();
+        _versionsView.ShortcutRequested += CreateDesktopShortcut;
 
         _accountView.AccountsChanged += () => { AccountBox.SelectedItem = _accounts.FirstOrDefault(a => a.Key == _cfg.ActiveAccount) ?? _accounts.FirstOrDefault(); };
         _accountView.ActiveAccountSelected += (acc) => { AccountBox.SelectedItem = acc; };
@@ -195,6 +204,7 @@ public partial class MainWindow : Window
 
         Loaded += async (_, _) =>
         {
+            if (!_cfg.ImportDiscoveryDone) await ShowLauncherImportAsync();
             await CheckLauncherUpdatesAsync();
 
             // Телеметрия: первый запуск = «скачал лаунчер», дальше — просто запуски.
@@ -224,7 +234,11 @@ public partial class MainWindow : Window
             }
 
             if (_auth.IsAuthenticated) _ws.Connect(_auth.Token);
+            _noticesReady = true;
+            UpdateNoticeIdentity();
         };
+
+        InitializeNotices();
 
         if (_cfg.EasterEggReverse) TextHelper.SetReversed(true);
 
@@ -255,6 +269,8 @@ public partial class MainWindow : Window
             else if (openTarget == "instances") NavVersions.IsChecked = true;
             else if (openTarget == "settings") NavSettings.IsChecked = true;
             else if (openTarget == "account") NavAccount.IsChecked = true;
+            else if (openTarget == "screenshots") NavScreenshots.IsChecked = true;
+            else if (openTarget == "achievements") NavAchievements.IsChecked = true;
             else if (openTarget == "skins") NavSkins.IsChecked = true;
             else if (openTarget == "cosmetics") NavCosmetics.IsChecked = true;
             else if (openTarget == "chat") NavChat.IsChecked = true;
@@ -528,7 +544,9 @@ public partial class MainWindow : Window
         if (e.OriginalSource != ModalOverlay) return;
 
         // Для подтверждений клик мимо окна = отмена, формы так не закрываем.
-        if (ModalContent.Content is ConfirmDialog dialog) dialog.Cancel();
+        if (ModalContent.Content is LauncherImportView import) import.RequestClose();
+        else if (ModalContent.Content is LauncherNoticeView notice) notice.RequestClose();
+        else if (ModalContent.Content is ConfirmDialog dialog) dialog.Cancel();
         else CloseModal();
     }
 
@@ -543,7 +561,9 @@ public partial class MainWindow : Window
 
         if (e.Key != Key.Escape || ModalOverlay.Visibility != Visibility.Visible) return;
 
-        if (ModalContent.Content is ConfirmDialog dialog) dialog.Cancel();
+        if (ModalContent.Content is LauncherImportView import) import.RequestClose();
+        else if (ModalContent.Content is LauncherNoticeView notice) notice.RequestClose();
+        else if (ModalContent.Content is ConfirmDialog dialog) dialog.Cancel();
         else CloseModal();
 
         e.Handled = true;
@@ -810,6 +830,7 @@ public partial class MainWindow : Window
 
     private void UpdateAuthDependencies()
     {
+        UpdateNoticeIdentity();
         // Отладка интерфейса: NINGLAUNCHER_DEV_ADMIN=1 показывает админ-разделы без реального входа.
         bool devAdmin = Environment.GetEnvironmentVariable("NINGLAUNCHER_DEV_ADMIN") == "1";
 
@@ -844,6 +865,7 @@ public partial class MainWindow : Window
         else if (NavChat.IsChecked == true) { PageHost.Content = _chatView; PageTitle.Text = "Чат"; }
         else if (NavCosmetics.IsChecked == true) { PageHost.Content = _cosmeticsView; PageTitle.Text = "Косметика"; }
         else if (NavSkins.IsChecked == true) { PageHost.Content = _skinsView; PageTitle.Text = "Скины"; }
+        else if (NavScreenshots.IsChecked == true) { PageHost.Content = _screenshotsView; PageTitle.Text = "Скриншоты"; }
         else if (NavAchievements.IsChecked == true) { PageHost.Content = _achievementsView; PageTitle.Text = "Достижения"; }
         else if (NavAdmin.IsChecked == true) { PageHost.Content = _adminView; PageTitle.Text = "Админ-панель"; }
         else if (NavSettings.IsChecked == true) { PageHost.Content = _settingsView; PageTitle.Text = "Настройки"; }
@@ -1230,6 +1252,7 @@ public partial class MainWindow : Window
 
     private async void OnPlayRequested(Instance instance)
     {
+        if (instance.ServerPackPending) { ShowNotification("Серверная сборка ещё не готова. Завершите её через уведомление или кнопку «Сборка сервера» в разделе «Версии».", true); return; }
         if (_busy || OperationsView.MaintenanceBusy) { _trialCandidates = null; return; }
         var trialCandidates = _trialCandidates;
         _trialCandidates = null;
@@ -1286,6 +1309,7 @@ public partial class MainWindow : Window
                 await BackupService.CreateAsync(instance);
             }
 
+            await LauncherImportService.EnsureRuntimeAsync(instance, _cfg, text => ShowNotification(text));
             ShowNotification("Проверяю файлы игры…");
             await GameService.InstallAsync(instance, instance.VersionId, (file, frac) =>
                 Dispatcher.InvokeAsync(() => { SetProgress(frac); ShowNotification($"Загрузка: {file}"); }));

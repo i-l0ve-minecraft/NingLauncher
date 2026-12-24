@@ -157,7 +157,7 @@ public static class VersionSources
 
     /// <summary>Скачивает профиль Fabric для версии игры в указанный каталог versions/.
     /// Возвращает id установленной версии или null, если Fabric эту версию не поддерживает.</summary>
-    public static async Task<string?> InstallFabricProfileAsync(string versionsDir, string mcVersion, CancellationToken ct = default)
+    public static async Task<string?> InstallFabricProfileAsync(string versionsDir, string mcVersion, CancellationToken ct = default, string? loaderVersion = null)
     {
         var listUrl = $"https://meta.fabricmc.net/v2/versions/loader/{Uri.EscapeDataString(mcVersion)}";
         using var listDoc = JsonDocument.Parse(await Http.GetStringAsync(listUrl, ct));
@@ -170,6 +170,12 @@ public static class VersionSources
             bool stable = l.TryGetProperty("stable", out var st) && st.ValueKind == JsonValueKind.True;
             if (stable) { loader = ver; break; }
             loader ??= ver;
+        }
+        if (!string.IsNullOrWhiteSpace(loaderVersion))
+        {
+            if (!listDoc.RootElement.EnumerateArray().Any(x => x.GetProperty("loader").GetProperty("version").GetString() == loaderVersion))
+                throw new InvalidOperationException("Указанная администратором версия Fabric недоступна для этой игры.");
+            loader = loaderVersion;
         }
         if (loader == null) return null;
 

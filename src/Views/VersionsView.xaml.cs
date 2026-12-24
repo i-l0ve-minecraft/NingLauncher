@@ -14,12 +14,21 @@ public partial class VersionsView : UserControl
     private readonly ApiClient _api;
 
     public event Action? AddInstanceRequested;
+    public event Action? ServerPackRequested;
+    private void ServerPack_Click(object sender, RoutedEventArgs e) => ServerPackRequested?.Invoke();
     public event Action<Instance>? DeleteInstanceRequested;
     public event Action<Instance>? InstanceSelected;
     public event Action<Instance>? CloneRequested;
     public event Action<Instance>? ExportRequested;
     public event Action? ImportRequested;
     public event Action? TrashRequested;
+    public event Action? DiscoverRequested;
+    public event Action<Instance>? ShortcutRequested;
+    private void Discover_Click(object sender, RoutedEventArgs e) => DiscoverRequested?.Invoke();
+    private void Shortcut_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: Instance instance }) { e.Handled = true; ShortcutRequested?.Invoke(instance); }
+    }
 
     public VersionsView(ObservableCollection<Instance> instances, ApiClient api)
     {

@@ -40,7 +40,7 @@ public sealed class DownloadManager
     public DownloadManager(HttpClient? http = null)
     {
         _http = http ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        if (!_http.DefaultRequestHeaders.UserAgent.Any()) _http.DefaultRequestHeaders.UserAgent.ParseAdd("NingLauncher/3.6.0");
+        if (!_http.DefaultRequestHeaders.UserAgent.Any()) _http.DefaultRequestHeaders.UserAgent.ParseAdd("NingLauncher/3.7.0");
     }
     public DownloadJob[] Snapshot() { lock (_sync) return _jobs.ToArray(); }
     public async Task DownloadAsync(string url, string destination, string category, CancellationToken ct = default,

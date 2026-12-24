@@ -1,25 +1,41 @@
 <UserControl x:Class="NingLauncher.Views.AchievementsView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="980" HorizontalAlignment="Stretch">
-            <TextBlock Text="История достижений" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Text}"/>
-            <TextBlock Text="Только сервер NingMine · за всё время" Foreground="{DynamicResource Muted}" Margin="0,6,0,24"/>
-            <Border CornerRadius="20" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="28">
-                <StackPanel>
-                    <Border Background="{DynamicResource Card2}" CornerRadius="14" Width="56" Height="56" HorizontalAlignment="Left" Margin="0,0,0,20">
-                        <Path Data="M6,3 H18 V10 C18,14 6,14 6,10 Z M6,5 H3 V8 C3,11 6,11 6,11 M18,5 H21 V8 C21,11 18,11 18,11 M12,14 V20 M7,21 H17"
-                              Stroke="{DynamicResource Accent}" StrokeThickness="1.7" StrokeLineJoin="Round" Width="28" Height="28" Stretch="Uniform"/>
-                    </Border>
-                    <TextBlock x:Name="StateTitle" Text="Серверная история пока не подключена" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="StateDescription" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" LineHeight="22"/>
-                    <Button x:Name="LoginButton" Style="{DynamicResource PrimaryButton}" Content="Войти в аккаунт" Width="180" HorizontalAlignment="Left"
-                            Margin="0,20,0,0" Visibility="Collapsed" Click="Login_Click"/>
-                </StackPanel>
-            </Border>
-            <TextBlock Text="Достижения из одиночных миров и локальных файлов Minecraft сюда не попадают. Счётчик появится только после получения настоящей серверной истории."
-                       Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="4,20,4,0" LineHeight="21"/>
-        </StackPanel>
-    </ScrollViewer>
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Grid MaxWidth="980">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel>
+   <TextBlock Text="История достижений" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Text}"/>
+   <TextBlock Text="NingMine · серверный архив, сохраняемый между сезонами" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,20"/>
+  </StackPanel>
+  <Border Grid.Row="1" CornerRadius="16" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="20" Margin="0,0,0,16">
+   <StackPanel>
+    <TextBlock x:Name="StateTitle" Text="Загрузка истории…" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Text}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock x:Name="StateDescription" Margin="0,8,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" LineHeight="22"/>
+    <WrapPanel Margin="0,14,0,0">
+     <Button x:Name="LoginButton" Style="{DynamicResource PrimaryButton}" Content="Войти в аккаунт" Margin="0,0,10,0" Visibility="Collapsed" Click="Login_Click"/>
+     <Button x:Name="RefreshButton" Style="{DynamicResource GhostButton}" Content="Обновить" Click="Refresh_Click"/>
+    </WrapPanel>
+   </StackPanel>
+  </Border>
+  <ListBox x:Name="History" Grid.Row="2" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+           ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+           AutomationProperties.Name="Серверные достижения">
+   <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,10"/></Style></ListBox.ItemContainerStyle>
+   <ListBox.ItemTemplate><DataTemplate>
+    <Border Padding="18" CornerRadius="14" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+     <StackPanel>
+      <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Accent}" FontSize="12"/>
+      <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Text}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,6"/>
+      <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding DateLabel}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,3"/>
+      <TextBlock Text="{Binding Id}" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+   </DataTemplate></ListBox.ItemTemplate>
+  </ListBox>
+  <StackPanel Grid.Row="3" Margin="0,12,0,0">
+   <Button x:Name="MoreButton" Style="{DynamicResource GhostButton}" Content="Загрузить ещё" Click="More_Click" HorizontalAlignment="Left" Visibility="Collapsed"/>
+   <TextBlock Text="Одиночные миры и локальные файлы не учитываются. Источник — сервер NingSite." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+  </StackPanel>
+ </Grid>
 </UserControl>

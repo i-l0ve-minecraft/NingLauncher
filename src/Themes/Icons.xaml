@@ -156,4 +156,9 @@
             </GeometryDrawing>
         </DrawingImage.Drawing>
     </DrawingImage>
+    <DrawingImage x:Key="IconScreenshots"><DrawingImage.Drawing>
+        <GeometryDrawing Geometry="M3,5 H21 V20 H3 Z M4,18 L9,12 L13,16 L16,11 L20,18 M9,9 A1.5,1.5 0 1 1 6,9 A1.5,1.5 0 1 1 9,9">
+            <GeometryDrawing.Pen><Pen Brush="{DynamicResource Text}" Thickness="1.7"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+    </DrawingImage.Drawing></DrawingImage>
 </ResourceDictionary>

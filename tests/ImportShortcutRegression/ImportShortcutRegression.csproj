@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../../projects/NingLauncher.Core/NingLauncher.Core.csproj"/></ItemGroup>
+ <ItemGroup>
+  <Compile Include="../../src/Config.cs" Link="Production/Config.cs"/>
+  <Compile Include="../../src/Services/SecretStore.cs" Link="Production/SecretStore.cs"/>
+  <Compile Include="../../src/Services/InstanceStore.cs" Link="Production/InstanceStore.cs"/>
+  <Compile Include="../../src/Services/LauncherImportService.cs" Link="Production/LauncherImportService.cs"/>
+ </ItemGroup>
+</Project>

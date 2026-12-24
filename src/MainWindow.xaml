@@ -59,6 +59,8 @@
                                          Tag="{DynamicResource IconCosmetics}" ToolTip="Косметика" Checked="Nav_Checked"/>
                             <RadioButton x:Name="NavSkins" Style="{DynamicResource NavButton}" GroupName="nav"
                                          Tag="{DynamicResource IconSkins}" ToolTip="Скины" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavScreenshots" Style="{DynamicResource NavButton}" GroupName="nav"
+                                         Tag="{DynamicResource IconScreenshots}" ToolTip="Скриншоты" Checked="Nav_Checked"/>
                             <RadioButton x:Name="NavAchievements" Style="{DynamicResource NavButton}" GroupName="nav"
                                          Tag="{DynamicResource IconAchievements}" ToolTip="Достижения" Checked="Nav_Checked"/>
                             <RadioButton x:Name="NavAccount" Style="{DynamicResource NavButton}" GroupName="nav"

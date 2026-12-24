@@ -25,14 +25,14 @@ public sealed class ModCatalog
     /// <summary>Каталог из отладочного файла (NINGLAUNCHER_MODS_JSON), а не с сайта.</summary>
     public bool IsDebug { get; private set; }
 
-    public static async Task<ModCatalog> LoadAsync(ApiClient api, CancellationToken ct = default)
+    public static async Task<ModCatalog> LoadAsync(ApiClient api, CancellationToken ct = default, bool requireValid = false)
     {
         string? debugFile = Environment.GetEnvironmentVariable("NINGLAUNCHER_MODS_JSON");
 
         string json;
         bool debug = false;
 
-        if (!string.IsNullOrWhiteSpace(debugFile) && File.Exists(debugFile))
+        if (!requireValid && !string.IsNullOrWhiteSpace(debugFile) && File.Exists(debugFile))
         {
             json = await File.ReadAllTextAsync(debugFile, ct);
             debug = true;
@@ -43,6 +43,7 @@ public sealed class ModCatalog
             json = await api.GetRawAsync("mods", ct);
         }
 
+        if (requireValid) NingLauncher.Core.Notifications.RequiredCatalog.Validate(json);
         var catalog = new ModCatalog { IsDebug = debug };
         catalog.Parse(json);
         return catalog;

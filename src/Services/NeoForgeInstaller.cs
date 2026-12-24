@@ -107,14 +107,16 @@ public static class NeoForgeInstaller
         string sharedDir,
         string javaExe,
         Action<string, double>? onProgress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default, string? loaderVersion = null)
     {
         if (string.IsNullOrWhiteSpace(mcVersion)) throw new ArgumentException("Не указана версия Minecraft", nameof(mcVersion));
         if (string.IsNullOrWhiteSpace(sharedDir)) throw new ArgumentException("Не указан каталог установки", nameof(sharedDir));
         if (!File.Exists(javaExe)) throw new FileNotFoundException("Java для установщика NeoForge не найдена", javaExe);
 
         onProgress?.Invoke($"NeoForge: ищу версию для Minecraft {mcVersion}…", 0.01);
-        var version = await FindVersionAsync(mcVersion, ct)
+        if (!string.IsNullOrWhiteSpace(loaderVersion) && PickVersion(new[] { loaderVersion }, mcVersion) != loaderVersion)
+            throw new InvalidOperationException("Указанная версия NeoForge не соответствует Minecraft.");
+        var version = !string.IsNullOrWhiteSpace(loaderVersion) ? loaderVersion : await FindVersionAsync(mcVersion, ct)
             ?? throw new InvalidOperationException($"NeoForge пока не поддерживает Minecraft {mcVersion}");
 
         var cacheDir = Path.Combine(sharedDir, "neoforge");

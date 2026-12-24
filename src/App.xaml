@@ -5,7 +5,7 @@
              xmlns:controls="clr-namespace:NingLauncher.Controls"
              xmlns:views="clr-namespace:NingLauncher.Views"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-             StartupUri="MainWindow.xaml">
+             ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <ResourceDictionary>
             <!-- Подключаем темы и тексты -->

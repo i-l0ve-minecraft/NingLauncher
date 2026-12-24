@@ -99,18 +99,22 @@ public static class InstanceStore
 
     public static string ManifestPath(string instanceDir) => Path.Combine(instanceDir, "instance.json");
 
-    public static void SaveManifest(Instance instance)
+    public static void SaveManifest(Instance instance, bool throwOnError = false)
     {
         if (instance.IsExternal) return;
 
         try
         {
             Directory.CreateDirectory(instance.Dir);
-            File.WriteAllText(ManifestPath(instance.Dir), JsonSerializer.Serialize(instance, ManifestOptions));
+            var target = ManifestPath(instance.Dir);
+            var temp = target + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(instance, ManifestOptions));
+            File.Move(temp, target, true);
         }
         catch (Exception ex)
         {
             Log.Error(ex);
+            if (throwOnError) throw;
         }
     }
 

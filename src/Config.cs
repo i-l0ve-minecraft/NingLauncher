@@ -15,6 +15,7 @@ public static class ServerInfo
 
 public static class Paths
 {
+    static Paths() { }
     /// <summary>
     /// Корень данных лаунчера. Переменная окружения NINGLAUNCHER_HOME позволяет держать
     /// профиль рядом с программой (портативная установка) или подменить его в тестах.
@@ -173,6 +174,10 @@ public sealed class Account
 /// </summary>
 public sealed class Instance
 {
+    // Provenance is a one-way identity, never credentials or a source path.
+    public string ImportSourceKey { get; set; } = "";
+    public string ImportedLoaderVersion { get; set; } = "";
+    public bool ImportedRuntimePending { get; set; }
     /// <summary>Имя папки внутри versions. Генерируется один раз и не меняется при переименовании.</summary>
     public List<Services.ManagedFileRecord> ManagedFiles { get; set; } = new();
     public string Id { get; set; } = "";
@@ -184,6 +189,8 @@ public sealed class Instance
     /// <summary>Версия самой игры для интерфейса и фильтрации модов (1.21.1).</summary>
     public string McVersion { get; set; } = "";
     public string Loader { get; set; } = "";
+    public string ServerPackKey { get; set; } = "";
+    public bool ServerPackPending { get; set; }
 
     /// <summary>Подключённая внешняя .minecraft: файлы не копируются и не удаляются.</summary>
     public string? RootDir { get; set; }
@@ -438,6 +445,8 @@ public sealed class Config
     /// <summary>Лаунчер уже запускался на этой машине (для события firstRun).</summary>
     public bool FirstRunDone { get; set; } = false;
 
+    public bool ImportDiscoveryDone { get; set; } = false;
+
     /// <summary>Делать резервную копию миров перед каждым запуском игры.</summary>
     public bool BackupWorldsOnLaunch { get; set; } = false;
 
@@ -471,7 +480,7 @@ public sealed class Config
         return new Config();
     }
 
-    public void Save()
+    public void Save(bool throwOnError = false)
     {
         try
         {
@@ -486,6 +495,7 @@ public sealed class Config
         catch (Exception ex)
         {
             Log.Error(ex);
+            if (throwOnError) throw;
         }
     }
 }
